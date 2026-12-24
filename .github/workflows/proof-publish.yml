@@ -1,0 +1,43 @@
+name: proof-publish
+
+# Copies the boot-proof images of an existing run onto a `proof` branch, so they
+# can be looked at from outside the artifact zip.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run id whose boot-proof artifact should be published'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch the proof from that run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.run_id }}" -n boot-proof -D /tmp/proof
+          find /tmp/proof -type f | head -20
+
+      - name: Commit it to the proof branch
+        run: |
+          git config user.name "APEX build"
+          git config user.email "build@apex.invalid"
+          git checkout --orphan proof-tmp
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p proof
+          cp -r /tmp/proof/. proof/ 2>/dev/null || true
+          find proof -type f | head -20
+          git add -A proof
+          git commit -m "boot proof from run ${{ inputs.run_id }}"
+          git push --force origin proof-tmp:proof
