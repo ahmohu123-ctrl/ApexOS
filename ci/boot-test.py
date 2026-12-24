@@ -74,12 +74,22 @@ class Monitor:
                 return reply
 
 
+def usb_image(iso):
+    """The ISO written to a raw disk image: what a USB stick actually is."""
+    stick = "/tmp/apex-stick.img"
+    if not os.path.exists(stick) or os.path.getsize(stick) != os.path.getsize(iso):
+        print("writing the ISO to a raw disk image", flush=True)
+        subprocess.run(["cp", iso, stick], check=True)
+    return stick
+
+
 def qemu_cmd(iso):
     accel = "kvm" if os.path.exists("/dev/kvm") and os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg,thread=multi"
     return [
         "qemu-system-x86_64",
         "-m", str(RAM_MB), "-smp", "2", "-accel", accel,
-        "-cdrom", iso, "-boot", "d",
+        *(["-drive", "file=%s,format=raw,if=virtio" % usb_image(iso), "-boot", "c"]
+          if os.environ.get("APEX_BOOT_USB") == "1" else ["-cdrom", iso, "-boot", "d"]),
         "-display", "none",
         "-vga", "none", "-device", f"VGA,edid=on,xres={W},yres={H}",
         "-qmp", f"unix:{QMP},server=on,wait=off",
