@@ -357,3 +357,5 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# re-run against the build with GRUB in the image
