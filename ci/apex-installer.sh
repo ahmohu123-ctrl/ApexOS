@@ -137,6 +137,19 @@ if [ -d /target/etc/skel ]; then
 fi
 
 # --- bootloader -------------------------------------------------------------
+# the kernel has to be inside the installed system, not only on the live medium
+if ! ls /target/boot/vmlinuz-* >/dev/null 2>&1; then
+  say "no kernel in the image, copying it from the live medium"
+  for f in vmlinuz initrd.img; do
+    if [ -f "/run/live/medium/live/$f" ]; then
+      cp "/run/live/medium/live/$f" "/target/boot/$f"
+    fi
+  done
+  ln -sf vmlinuz "/target/boot/vmlinuz-apex" 2>/dev/null || true
+  ln -sf initrd.img "/target/boot/initrd.img-apex" 2>/dev/null || true
+fi
+ls -l /target/boot | head -20
+
 say "installing GRUB"
 cat > /target/etc/default/grub <<EOF
 GRUB_DEFAULT=0
@@ -147,10 +160,33 @@ GRUB_CMDLINE_LINUX=""
 GRUB_DISABLE_OS_PROBER=true
 EOF
 
-chroot /target grub-install --target=i386-pc --reinstall "$DISK" || echo "BIOS GRUB failed"
+say "GRUB to the disk (BIOS)"
+chroot /target grub-install --target=i386-pc --no-floppy "$DISK" 2>&1 | tail -20 || say "BIOS GRUB failed"
+say "GRUB to the EFI partition"
 chroot /target grub-install --target=x86_64-efi --efi-directory=/boot/efi \
-  --bootloader-id=ApexOS --reinstall || echo "EFI GRUB failed"
-chroot /target update-grub || echo "update-grub failed"
+  --bootloader-id=ApexOS --no-floppy 2>&1 | tail -20 || say "EFI GRUB failed"
+chroot /target update-grub 2>&1 | tail -10 || say "update-grub failed"
+
+# if grub found no kernel to write a menu for, write one ourselves
+if [ ! -s /target/boot/grub/grub.cfg ]; then
+  say "writing the boot menu by hand"
+  mkdir -p /target/boot/grub
+  KERNEL=$(cd /target/boot && ls vmlinuz-* 2>/dev/null | head -1)
+  INITRD=$(cd /target/boot && ls initrd.img-* 2>/dev/null | head -1)
+  cat > /target/boot/grub/grub.cfg <<GRUBCFG
+set default=0
+set timeout=3
+menuentry "ApexOS" {
+    insmod part_gpt
+    insmod ext2
+    search --no-floppy --fs-uuid --set=root $ROOT_UUID
+    linux /boot/$KERNEL root=UUID=$ROOT_UUID ro quiet splash
+    initrd /boot/$INITRD
+}
+GRUBCFG
+  say "menu written for kernel $KERNEL"
+fi
+say "grub.cfg is $(wc -c < /target/boot/grub/grub.cfg) bytes"
 
 say "rebuilding the initramfs for the installed system"
 chroot /target update-initramfs -u -k all || echo "initramfs rebuild failed"
