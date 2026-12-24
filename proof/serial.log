@@ -1,0 +1,68 @@
+
+Debian GNU/Linux 12 apex ttyS0
+
+apex login: APEX-REPORT-BEGIN
+Thu Dec 24 05:11:12 PM UTC 2026
+--- display ---
+Screen 0: minimum 320 x 200, current 1344 x 756, maximum 8192 x 8192
+Virtual-1 connected primary 1344x756+0+0 (normal left inverted right x axis y axis) 341mm x 192mm
+   1344x756      75.00*+
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            1966         295        1389          20         441        1671
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        2014144 kB
+MemFree:         1423060 kB
+MemAvailable:    1711900 kB
+Buffers:            2092 kB
+Cached:           428996 kB
+SReclaimable:      20716 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+1025 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+1078 xfce4-session
+1146 xfwm4
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+polkit.service
+serial-getty@ttyS0.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+user@1000.service
+wpa_supplicant.service
+--- shell ---
+-rwxr-xr-x 1 root root  1114 Dec 24 16:44 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 18419 Dec 24 16:44 /usr/local/bin/apex-shell
+--- shell log ---
+tail: cannot open '/tmp/apex-shell.log' for reading: No such file or directory
+no shell log
+--- picom log ---
+tail: cannot open '/tmp/apex-picom.log' for reading: No such file or directory
+no picom log
+--- top rss (KiB) ---
+80692 xfce4-session
+73492 Xorg
+31052 xfwm4
+27132 xfsettingsd
+25704 Thunar
+21200 NetworkManager
+12148 systemd
+10372 systemd
+ 9660 pulseaudio
+ 9024 systemd-journal
+ 8056 systemd-logind
+ 7772 polkitd
+ 7616 lightdm
+ 7204 lightdm
+ 6320 xfconfd
+APEX-REPORT-END
