@@ -1,0 +1,38 @@
+#!/bin/sh
+# Branding, locales, keyboard, fonts and initramfs for ApexOS.
+set -e
+
+# --- locales: Arabic and English from first boot ---
+sed -i 's/^# *\(ar_EG.UTF-8 UTF-8\)/\1/' /etc/locale.gen || true
+sed -i 's/^# *\(en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen || true
+grep -q '^ar_EG.UTF-8' /etc/locale.gen || echo 'ar_EG.UTF-8 UTF-8' >> /etc/locale.gen
+grep -q '^en_US.UTF-8' /etc/locale.gen || echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen
+locale-gen
+
+# --- keyboard: US + Arabic on Alt+Shift ---
+cat > /etc/default/keyboard <<'KB'
+XKBMODEL="pc105"
+XKBLAYOUT="us,ara"
+XKBVARIANT=","
+XKBOPTIONS="grp:alt_shift_toggle"
+BACKSPACE="guess"
+KB
+setupcon --force 2>/dev/null || true
+
+# --- fonts: Inter for the interface, Noto covers Arabic ---
+if [ -d /usr/share/fonts/truetype/inter ]; then
+  fc-cache -f >/dev/null 2>&1 || true
+fi
+
+# --- boot splash ---
+if [ -f /usr/share/plymouth/themes/apex/apex.plymouth ]; then
+  plymouth-set-default-theme apex 2>/dev/null || true
+  update-initramfs -u -k all 2>/dev/null || true
+fi
+
+# --- the report the build reads back ---
+chmod 0755 /usr/local/bin/apex-report.sh 2>/dev/null || true
+systemctl enable apex-report.service 2>/dev/null || true
+
+# --- make the session start the launcher and the dock, nothing else ---
+chmod 0755 /usr/local/bin/apex-shell 2>/dev/null || true
