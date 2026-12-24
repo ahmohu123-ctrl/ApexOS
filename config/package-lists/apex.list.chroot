@@ -1,0 +1,49 @@
+# ApexOS package list. Nothing installs that is not named here.
+# --- desktop shell: XFCE core only, no XFCE applications ---
+xfce4-session
+xfwm4
+xfdesktop4
+xfce4-settings
+xfconf
+libxfce4ui-utils
+dbus-x11
+desktop-file-utils
+xdg-utils
+hicolor-icon-theme
+policykit-1
+# --- look: dark rounded windows, flat icons ---
+arc-theme
+papirus-icon-theme
+adwaita-icon-theme
+# --- dock ---
+plank
+# --- the APEX launcher (GTK3) ---
+python3
+python3-gi
+python3-gi-cairo
+gir1.2-gtk-3.0
+# --- display manager ---
+lightdm
+lightdm-gtk-greeter
+# --- X ---
+xserver-xorg-core
+xserver-xorg-input-libinput
+x11-xserver-utils
+libgl1-mesa-dri
+# --- the browser, and nothing else ---
+firefox-esr
+firefox-esr-l10n-ar
+# --- network, so the browser can reach the internet ---
+network-manager
+wpasupplicant
+wireless-regdb
+# --- locales, keyboard, fonts ---
+locales
+console-setup
+keyboard-configuration
+fonts-dejavu-core
+fonts-noto-core
+fonts-noto-color-emoji
+# --- boot splash ---
+plymouth
+plymouth-themes
