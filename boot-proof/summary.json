@@ -1,0 +1,34 @@
+{
+  "iso": "/tmp/iso/live-image-amd64.hybrid.iso",
+  "boot_seconds": 123,
+  "desktop_reported": true,
+  "screenshots": {
+    "boot-1": {
+      "path": "boot-proof/boot-1.png",
+      "size": [
+        1344,
+        756
+      ],
+      "stddev": 26.3
+    },
+    "desktop": {
+      "path": "boot-proof/desktop.png",
+      "size": [
+        1344,
+        756
+      ],
+      "stddev": 7.47
+    },
+    "settings": {
+      "path": "boot-proof/settings.png",
+      "size": [
+        1344,
+        756
+      ],
+      "stddev": 40.7
+    }
+  },
+  "mem_total_mb": 1966,
+  "mem_used_mb": 303,
+  "budget_mb": 1000
+}
