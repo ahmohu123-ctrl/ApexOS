@@ -1,0 +1,50 @@
+name: boot-check
+
+# Boots an ISO that has already been built, so a virtual-machine fix costs
+# minutes instead of another full image build.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run id of a build-iso run that produced the apexos-iso artifact'
+        required: true
+        type: string
+
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the ISO from that run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.run_id }}" -n apexos-iso -D /tmp/iso
+          ls -lh /tmp/iso
+
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 python3-pil
+
+      - name: Dry run the QEMU command line
+        run: |
+          ISO=$(ls /tmp/iso/*.iso | head -1)
+          python3 ci/boot-test.py --dry-run "$ISO"
+
+      - name: Boot it and prove the desktop
+        run: |
+          ISO=$(ls /tmp/iso/*.iso | head -1)
+          python3 ci/boot-test.py "$ISO"
+
+      - name: Upload the boot proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-proof
+          path: |
+            boot-proof/
+            serial.log
+          retention-days: 14
