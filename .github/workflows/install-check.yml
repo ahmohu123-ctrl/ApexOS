@@ -1,0 +1,68 @@
+name: install-check
+
+# Installs ApexOS into a fresh virtual disk with the installer on the ISO,
+# boots the installed system, writes a file, reboots, and shows the file and
+# the branding survived. Nothing here ships on a promise.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run id of a build-iso run that produced the apexos-iso artifact'
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the ISO from that run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.run_id }}" -n apexos-iso -D /tmp/iso
+          ls -lh /tmp/iso
+
+      - name: Install QEMU and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils python3-pil
+
+      - name: Install, boot, reboot, check
+        run: |
+          ISO=$(ls /tmp/iso/*.iso | head -1)
+          python3 ci/install-test.py "$ISO" /tmp/apex-install.img
+
+      - name: Publish the proof
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/out
+          cp -r install-proof /tmp/out/ 2>/dev/null || true
+          cp install-serial.log /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q .
+          git config user.email "apex@localhost"
+          git config user.name "ApexOS"
+          git checkout -q -b proof-install
+          git add -A
+          git commit -q -m "install proof for run ${{ inputs.run_id }}" || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" proof-install
+
+      - name: Upload the proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-proof
+          path: |
+            install-proof/
+            install-serial.log
+          retention-days: 14
