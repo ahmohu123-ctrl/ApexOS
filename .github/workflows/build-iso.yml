@@ -1,0 +1,74 @@
+name: build-iso
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: build-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make room on the runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Build the ISO (Debian bookworm container)
+        run: |
+          docker run --privileged --rm -v "$PWD":/build -w /build debian:bookworm bash -lc '
+            set -euo pipefail
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              live-build debootstrap squashfs-tools xorriso isolinux syslinux-common syslinux-efi \
+              mtools dosfstools grub-efi-amd64-bin grub-pc-bin xz-utils zstd ca-certificates \
+              curl python3 python3-pil
+            ./ci/provision.sh
+            ./auto/config
+            lb build 2>&1 | tee /build/build.log
+          '
+          sudo chown -R "$(id -u):$(id -g)" .
+
+      - name: ISO details
+        run: |
+          ls -lh live-image-amd64.hybrid.iso
+          sha256sum live-image-amd64.hybrid.iso | tee iso.sha256
+
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 python3-pil
+
+      - name: Boot the ISO and prove the desktop
+        run: python3 ci/boot-test.py live-image-amd64.hybrid.iso
+
+      - name: Upload the ISO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apexos-iso
+          path: live-image-amd64.hybrid.iso
+          retention-days: 7
+          compression-level: 0
+
+      - name: Upload the boot proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-proof
+          path: |
+            boot-proof/
+            serial.log
+            build.log
+            iso.sha256
+          retention-days: 14
