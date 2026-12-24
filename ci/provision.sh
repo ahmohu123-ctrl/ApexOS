@@ -532,3 +532,5 @@ ln -sf /etc/systemd/system/apex-report.service \
   "$INC/etc/systemd/system/graphical.target.wants/apex-report.service"
 
 say "done"
+
+# end of provision.sh
