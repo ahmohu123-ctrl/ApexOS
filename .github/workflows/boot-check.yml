@@ -1,0 +1,69 @@
+name: boot-check
+
+# Boots an ISO that has already been built, so a virtual-machine fix costs
+# minutes instead of another full image build. The proof images are also pushed
+# to the `proof` branch, where they can be looked at without the artifact zip.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run id of a build-iso run that produced the apexos-iso artifact'
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the ISO from that run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.run_id }}" -n apexos-iso -D /tmp/iso
+          ls -lh /tmp/iso
+
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 python3-pil
+
+      - name: Dry run the QEMU command line
+        run: |
+          ISO=$(ls /tmp/iso/*.iso | head -1)
+          python3 ci/boot-test.py --dry-run "$ISO"
+
+      - name: Boot it and prove the desktop
+        run: |
+          ISO=$(ls /tmp/iso/*.iso | head -1)
+          python3 ci/boot-test.py "$ISO"
+
+      - name: Upload the boot proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-proof
+          path: |
+            boot-proof/
+            serial.log
+          retention-days: 14
+
+      - name: Put the proof where it can be looked at
+        if: always()
+        run: |
+          git config user.name "APEX build"
+          git config user.email "build@apex.invalid"
+          git checkout --orphan proof-work
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p proof
+          cp -r boot-proof/. proof/ 2>/dev/null || true
+          cp serial.log proof/ 2>/dev/null || true
+          git add -A proof
+          git commit -m "boot proof from run ${{ inputs.run_id }}" || true
+          git push --force origin proof-work:proof
