@@ -151,6 +151,9 @@ fi
 ls -l /target/boot | head -20
 
 say "installing GRUB"
+if ! chroot /target sh -c 'command -v grub-install && command -v update-grub' >/dev/null 2>&1; then
+  say "THE IMAGE HAS NO GRUB TOOLING - the disk will not boot"
+fi
 cat > /target/etc/default/grub <<EOF
 GRUB_DEFAULT=0
 GRUB_TIMEOUT=3
