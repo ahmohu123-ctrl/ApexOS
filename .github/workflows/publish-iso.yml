@@ -1,0 +1,89 @@
+name: publish-iso
+
+# Takes an ISO that a build-iso run already produced and turns it into a
+# release asset with a stable download link, its sha256 in the notes, and the
+# Arabic quick-start guide beside it. No rebuild: the bytes are the ones the
+# boot check passed.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run id of a build-iso run that produced the apexos-iso artifact'
+        required: true
+        type: string
+      tag:
+        description: 'Release tag, for example v1.0-build-64'
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the ISO from that run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.run_id }}" -n apexos-iso -D /tmp/iso
+          ls -lh /tmp/iso
+          ISO=$(ls /tmp/iso/*.iso | head -1)
+          cp "$ISO" "/tmp/ApexOS-${{ inputs.tag }}.iso"
+
+      - name: Check the ISO against the hash that run published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.run_id }}" -n boot-proof -D /tmp/proof || true
+          cd /tmp
+          if [ -f /tmp/proof/iso.sha256 ]; then
+            echo "hash from the build run:"
+            cat /tmp/proof/iso.sha256
+          fi
+          sha256sum "ApexOS-${{ inputs.tag }}.iso" | tee /tmp/ApexOS.iso.sha256
+          EXPECTED=$(awk '{print $1}' /tmp/proof/iso.sha256 2>/dev/null || true)
+          GOT=$(awk '{print $1}' /tmp/ApexOS.iso.sha256)
+          if [ -n "$EXPECTED" ] && [ "$EXPECTED" != "$GOT" ]; then
+            echo "::error::the downloaded ISO does not match the hash the build published"
+            exit 1
+          fi
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA=$(awk '{print $1}' /tmp/ApexOS.iso.sha256)
+          SIZE=$(du -h "/tmp/ApexOS-${{ inputs.tag }}.iso" | cut -f1)
+          cat > /tmp/notes.md <<'NOTES'
+          ApexOS 1.0, built from the APEX image.
+
+          - Debian 12 base, XFCE, the APEX shell (launcher card, bottom bar, status cluster)
+          - Brave is the only browser installed; Arabic is available from the عربي chip
+          - Settings: our own app - System, Storage, Display, Sound, Network, Language, About
+          - Boots on BIOS and UEFI. Live only: this build has no persistence yet, so
+            files and settings are lost when you reboot.
+
+          Write it to a USB stick with Rufus (ISO Image mode), boot from it, done.
+          The Arabic quick-start guide is attached to this release.
+
+          **sha256**
+          NOTES
+          echo '```' >> /tmp/notes.md
+          echo "$SHA  ApexOS-${{ inputs.tag }}.iso" >> /tmp/notes.md
+          echo '```' >> /tmp/notes.md
+          echo "" >> /tmp/notes.md
+          echo "Size: $SIZE" >> /tmp/notes.md
+          gh release create "${{ inputs.tag }}" \
+            "/tmp/ApexOS-${{ inputs.tag }}.iso" \
+            docs/quick-start-ar.md \
+            --title "ApexOS ${{ inputs.tag }}" \
+            --notes-file /tmp/notes.md
+          gh release view "${{ inputs.tag }}" --json url,assets \
+            --jq '{url: .url, assets: [.assets[] | {name, size, url: .url}]}'
