@@ -162,7 +162,9 @@ def qemu_cmd(iso=None, disk=None):
     else:
         cmd += ["-boot", "c"]
     if disk:
-        cmd += ["-drive", f"file={disk},format=raw,if=virtio"]
+        # writethrough: the guest's writes must reach the image file, otherwise
+        # killing the machine after the report loses them and survival looks broken
+        cmd += ["-drive", f"file={disk},format=raw,if=virtio,cache=writethrough"]
     return cmd
 
 
