@@ -70,6 +70,8 @@ gdisk
 e2fsprogs
 dosfstools
 mtools
+grub2-common
+grub-common
 grub-pc-bin
 grub-efi-amd64-bin
 efibootmgr
