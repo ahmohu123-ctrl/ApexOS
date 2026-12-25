@@ -8,6 +8,7 @@ on:
       - 'auto/**'
       - 'config/**'
       - 'ci/provision.sh'
+      - 'ci/build-in-container.sh'
       - 'ci/make-assets.py'
       # every script provision.sh installs into the image: a change to one of
       # these is a change to what the ISO ships, so it has to rebuild
@@ -46,24 +47,8 @@ jobs:
 
       - name: Build the ISO (Debian bookworm container)
         run: |
-          docker run --privileged --rm -v "$PWD":/build -w /build debian:bookworm bash -lc '
-            set -euo pipefail
-            apt-get update
-            apt-get install -y --no-install-recommends \
-              live-build debootstrap squashfs-tools xorriso isolinux syslinux-common syslinux-efi \
-              mtools dosfstools grub-efi-amd64-bin grub-pc-bin xz-utils zstd ca-certificates \
-              curl python3 python3-pil
-            bash ci/provision.sh
-            sh auto/config
-            lb build 2>&1 | tee /build/build.log
-            # the menu the stick shows first: live-build writes the name of the
-            # distribution it is built on, so rewrite every generated menu and
-            # rebuild only the image
-            grep -rl 'Debian GNU/Linux' binary/ 2>/dev/null | while read -r f; do
-              sed -i 's/Debian GNU\/Linux 12 (bookworm)/ApexOS/g; s/Debian GNU\/Linux/ApexOS/g' "$f"
-            done || true
-            lb binary_iso 2>&1 | tee -a /build/build.log
-          '
+          docker run --privileged --rm -v "$PWD":/build -w /build debian:bookworm \
+            bash /build/ci/build-in-container.sh
           sudo chown -R "$(id -u):$(id -g)" .
 
       - name: Publish the APEX feed
