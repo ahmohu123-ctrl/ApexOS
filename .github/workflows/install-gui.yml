@@ -11,7 +11,7 @@ on:
         type: string
   push:
     paths:
-      - '.github/workflows/install-gui-check.yml'
+      - '.github/workflows/install-gui.yml'
       - 'ci/install-gui-check.py'
 
 permissions:
