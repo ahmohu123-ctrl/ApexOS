@@ -228,6 +228,12 @@ class Shell:
         #chip-name {{ color: {FG}; font-family: Carlito, Noto Sans; font-size: {self.s(10)}px; }}
         #chip-host {{ color: {FG_DIM}; font-family: Carlito, Noto Sans; font-size: {self.s(8)}px; }}
         #power {{ color: {FG_DIM}; font-size: {self.s(13)}px; }}
+        #desktop-label {{
+            color: #ffffff;
+            font-family: Carlito, Noto Sans Arabic, Noto Sans;
+            font-size: {self.s(10)}px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+        }}
         #clock {{ color: {FG}; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: {self.s(13)}px; font-weight: bold; }}
         #indicator {{ color: {FG}; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: {self.s(10)}px; }}
         #indicator-dim {{ color: {FG_DIM}; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: {self.s(9)}px; }}
@@ -279,20 +285,89 @@ class Shell:
                 win.set_skip_pager_hint(True)
                 win.set_default_size(self.W, self.H)
                 win.move(0, 0)
-                win.add(Gtk.Image.new_from_pixbuf(pix))
+                overlay = Gtk.Overlay()
+                overlay.add(Gtk.Image.new_from_pixbuf(pix))
+                overlay.add_overlay(self.build_desktop_icons())
+                win.add(overlay)
                 win.show_all()
-                try:
-                    import cairo
-                    win.input_shape_combine_region(cairo.Region())
-                except Exception as exc:
-                    print("wallpaper: could not make it click-through: %s" % exc, flush=True)
+                # the desktop takes clicks now: it carries the icons
                 self.wallpaper = win
                 return
             except Exception as exc:
                 print("wallpaper failed for %s: %s" % (path, exc), flush=True)
 
+    def build_desktop_icons(self):
+        """Icons on the desktop itself: the shortcuts a person expects, plus
+        whatever is in their Desktop folder. One column, top left."""
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.s(14))
+        box.set_halign(Gtk.Align.START)
+        box.set_valign(Gtk.Align.START)
+        box.set_margin_start(self.s(22))
+        box.set_margin_top(self.s(20))
+        self.icon_box = box
+        self.fill_desktop_icons()
+        return box
+
+    def desktop_entries(self):
+        home = os.path.expanduser("~")
+        entries = [
+            ("Home", "user-home", home),
+            ("Downloads", "folder-download", os.path.join(home, "Downloads")),
+            ("Games", "applications-games", os.path.join(home, "Desktop", "games")),
+            ("Trash", "user-trash", "trash:///"),
+        ]
+        desktop = os.path.join(home, "Desktop")
+        try:
+            for name in sorted(os.listdir(desktop)):
+                if name.startswith(".") or name == "games":
+                    continue
+                entries.append((name, "text-x-generic", os.path.join(desktop, name)))
+        except OSError:
+            pass
+        return entries
+
+    def fill_desktop_icons(self):
+        for child in list(self.icon_box.get_children()):
+            child.destroy()
+        for label, icon, target in self.desktop_entries():
+            holder = Gtk.EventBox()
+            holder.set_size_request(self.s(84), self.s(72))
+            cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.s(4))
+            image = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.DIALOG)
+            image.set_pixel_size(self.s(38))
+            text = Gtk.Label(label=label)
+            text.set_name("desktop-label")
+            text.set_line_wrap(True)
+            text.set_justify(Gtk.Justification.CENTER)
+            text.set_max_width_chars(11)
+            cell.pack_start(image, False, False, 0)
+            cell.pack_start(text, False, False, 0)
+            holder.add(cell)
+            holder.connect("button-release-event",
+                           lambda w, ev, t=target: self.open_desktop(t, ev))
+            self.icon_box.pack_start(holder, False, False, 0)
+        self.icon_box.show_all()
+
+    def open_desktop(self, target, event=None):
+        if event is not None and event.button != 1:
+            return False
+        if event is not None and event.type != Gdk.EventType._2BUTTON_PRESS:
+            return False
+        try:
+            if target.startswith("trash:"):
+                self.launch("thunar trash:///")
+            elif os.path.isdir(target):
+                self.launch("thunar %s" % target)
+            else:
+                self.launch("xdg-open %s" % target)
+        except Exception as exc:
+            print("desktop icon failed: %s" % exc, flush=True)
+        return True
+
     def present(self):
         for win in self.windows:
+            if win is getattr(self, "launcher_win", None):
+                continue
             win.show_all()
 
         def place():
@@ -303,9 +378,15 @@ class Shell:
 
         GLib.idle_add(place)
 
-    # --- launcher card: reference geometry 8, 325, 373x381 ---
+    # --- the start menu: closed until the start button is pressed -----------
     def build_launcher(self):
-        win = self.window("launcher", self.s(373), self.s(381), self.s(8), self.s(325))
+        bar_h = self.s(42)
+        card_h = self.s(381)
+        # it opens upward from the start button, the way a Windows start menu
+        # does, and it is not on screen until it is asked for
+        win = self.window("launcher", self.s(373), card_h,
+                          self.s(8), self.H - bar_h - card_h - self.s(6))
+        self.launcher_win = win
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.s(6))
         card.set_border_width(self.s(13))
         win.add(card)
@@ -687,11 +768,12 @@ class Shell:
         subprocess.Popen(["xfce4-session-logout", "--logout"])
 
     def toggle_launcher(self):
-        win = self.windows[0]
+        win = getattr(self, "launcher_win", None) or self.windows[0]
         if win.get_visible():
             win.hide()
         else:
             win.show_all()
+            win.present()
 
     def activate_or_launch(self, cmd, klass):
         """Bring the app's window back if it is running (including minimised),
