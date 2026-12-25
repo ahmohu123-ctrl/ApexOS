@@ -1,0 +1,100 @@
+APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-25T12:11:06Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+MISS /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+/dev/vda3        20G  3.4G   15G  19% /
+--- boots seen ---
+2026-12-25T12:11:06Z boot on 6.1.0-59-amd64 apex
+Fri Dec 25 12:11:06 UTC 2026
+--- display ---
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            2971         342        2501           1         270        2629
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        3043248 kB
+MemFree:         2561768 kB
+MemAvailable:    2692352 kB
+Buffers:           15716 kB
+Cached:           240912 kB
+SReclaimable:      20884 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+584 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+617 xfce4-session
+686 xfwm4
+705 xfdesktop
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+polkit.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1001.service
+wpa_supplicant.service
+--- wallpaper ---
+total 516
+-rw-r--r-- 1 root root 115364 Dec 25 11:14 apex-default.jpg
+-rw-r--r-- 1 root root 409507 Dec 25 11:14 apex-wallpaper.png
+Failed to init libxfconf: Error spawning command line “dbus-launch --autolaunch=2026c65f15404a1697863b30447af794 --binary-syntax --close-stderr”: Child process exited with code 1.
+--- windows ---
+--- welcome ---
+-rwxr-xr-x 1 root root 28407 Dec 25 11:14 /usr/local/bin/apex-oobe
+welcome: will run on this login
+--- shell ---
+-rwxr-xr-x 1 root root  2035 Dec 25 11:14 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 30182 Dec 25 11:14 /usr/local/bin/apex-shell
+--- session trace ---
+tail: cannot open '/tmp/apex-session.log' for reading: No such file or directory
+no session trace
+--- /tmp apex logs ---
+ls: cannot access '/tmp/apex-*.log': No such file or directory
+--- shell log ---
+tail: cannot open '/tmp/apex-shell.log' for reading: No such file or directory
+no shell log
+--- picom log ---
+tail: cannot open '/tmp/apex-picom.log' for reading: No such file or directory
+no picom log
+--- top rss (KiB) ---
+81168 xfce4-session
+73512 xfdesktop
+72388 Xorg
+30620 xfwm4
+28764 xfsettingsd
+28124 unattended-upgr
+24736 Thunar
+19488 NetworkManager
+17388 systemd-journal
+11932 systemd
+11552 pulseaudio
+10372 systemd
+ 7952 xfconfd
+ 7820 systemd-logind
+ 7676 lightdm
+APEX-REPORT-END
+APEX-GAMES: enabling 32-bit packages (Steam and Wine need them)
+APEX-GAMES: reading the package lists
+APEX-GAMES: installing Steam
+APEX-GAMES: installing Wine, both architectures, and winetricks
+APEX-GAMES: adding the Games entries to the launcher
+APEX-GAMES: done
+APEX-GAMES-DONE
