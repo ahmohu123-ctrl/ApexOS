@@ -15,7 +15,6 @@ lb config noauto \
 	--iso-publisher "APEX" \
 	--iso-volume "APEXOS" \
 	--bootloaders "syslinux,grub-efi" \
-	--bootloader-timeout 30 \
 	--memtest none \
 	--compression gzip \
 	--initramfs-compression gzip \
