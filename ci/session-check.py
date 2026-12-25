@@ -226,6 +226,11 @@ def boot_menu(efi):
 
 DIAG = [
     ("autostart files", "ls -l /etc/xdg/autostart/"),
+    ("run the session script by hand", "timeout 60 sh -x /usr/local/bin/apex-session-start 2>&1 | tail -40"),
+    ("shell log after that", "tail -20 /tmp/apex-shell.log 2>&1"),
+    ("setsid present", "command -v setsid xdotool picom xfdesktop xfconf-query 2>&1"),
+    ("xsession errors autostart", "grep -i -m5 autostart ~/.xsession-errors 2>&1"),
+    ("xfce session props", "ls -l ~/.cache/sessions 2>&1 | head"),
     ("autostart entry", "cat /etc/xdg/autostart/apex-session.desktop 2>&1"),
     ("session script", "ls -l /usr/local/bin/apex-session-start /usr/local/bin/apex-shell"),
     ("session log", "cat /tmp/apex-session.log 2>&1 | tail -40"),
@@ -266,10 +271,11 @@ def main():
     out = []
     if ser is not None:
         for name, cmd in DIAG:
+            before = len(ser.text)
             ser.run(cmd, "APEXDIAG", 40)
-            chunk = ser.text
-            idx = chunk.rfind("APEXDIAG")
-            out.append("=== %s ===\n%s" % (name, chunk[max(0, idx - 3000):idx]))
+            piece = ser.text[before:]
+            piece = piece.replace("APEXDIAG", "").strip()
+            out.append("=== %s ===\n%s" % (name, piece[-3000:]))
     (WORK / "session.txt").write_text("\n\n".join(out))
     (WORK / "session.json").write_text(json.dumps({"graphical_session": up}, indent=2))
     print("\n".join(out)[-6000:], flush=True)
