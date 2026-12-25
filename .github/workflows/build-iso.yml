@@ -60,13 +60,13 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" .
 
       - name: Publish the APEX feed
-        # The installed system reads this branch through apt, so a fix to the
-        # shell, the welcome or the update window reaches a machine that is
-        # already installed instead of needing a new ISO. The version carries
-        # the build number, so an installed image always has something newer to
-        # pull and the channel is provable on every build.
+        # The installed system reads this from the public feed repository, so a
+        # fix to the shell, the welcome or the update window reaches a machine
+        # that is already installed instead of needing a new ISO. The version
+        # carries the build number, so an installed image always has something
+        # newer to pull and the channel is provable on every build.
         env:
-          GH_TOKEN: ${{ github.token }}
+          FEED_KEY: ${{ secrets.APEX_FEED_KEY }}
         run: |
           set -e
           sudo apt-get install -y apt-utils dpkg-dev >/dev/null
@@ -78,13 +78,23 @@ jobs:
           gzip -kf Packages
           apt-ftparchive release . > Release
           ls -l
+          if [ -z "$FEED_KEY" ]; then
+            echo "no feed key in this repository yet: nothing is published from this build"
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$FEED_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
           git init -q .
           git config user.email "apex@localhost"
           git config user.name "ApexOS"
-          git checkout -q -b apt-feed
+          git checkout -q -b main
           git add -A
           git commit -q -m "apex-desktop $VER"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apt-feed
+          git remote add origin git@github.com:ahmohu123-ctrl/apexos-feed.git
+          git push -f origin main
+          echo "published apex-desktop $VER to ahmohu123-ctrl/apexos-feed"
 
       - name: ISO details
         run: |
