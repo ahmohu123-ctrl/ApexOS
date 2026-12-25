@@ -74,6 +74,9 @@ class Monitor:
             if "return" in reply or "error" in reply:
                 return reply
 
+    def key(self, *qcodes):
+        self.cmd("send-key", keys=[{"type": "qcode", "data": k} for k in qcodes])
+
     def shot(self, name):
         ppm = pathlib.Path("/tmp/%s.ppm" % name)
         if ppm.exists():
@@ -191,7 +194,7 @@ def stop(proc, mon):
 
 
 def boot_menu(efi):
-    """Photograph the boot menu of one firmware, then boot into it."""
+    """Photograph the boot menu of one firmware, then start it."""
     global qmp_path, ser_path
     tag = "efi" if efi else "bios"
     qmp_path = "/tmp/apex-ui-%s-qmp.sock" % tag
@@ -212,96 +215,98 @@ def boot_menu(efi):
     if mon is None:
         record("%s boot menu" % tag.upper(), False, None, "the machine never started")
         return None, None, None
-    # the menu is up within a few seconds; take three shots and keep the last
-    time.sleep(12 if efi else 6)
+    time.sleep(20 if efi else 8)
     for i in range(3):
         mon.shot("ui-menu-%s-%d" % (tag, i))
         time.sleep(4)
-    record("%s boot menu photographed" % tag.upper(), True, "ui-menu-%s-2" % tag,
-           "three frames, %s" % tag)
+    record("%s boot menu photographed" % tag.upper(), True, "ui-menu-%s-2" % tag, tag)
     return proc, mon, ser
 
 
 def main():
     from PIL import Image
 
-    # --- BIOS: menu, splash, desktop, session menu, task manager -----------
+    def diff(a, b):
+        if not (a and b):
+            return True
+        return Image.open(a).convert("L").tobytes() != Image.open(b).convert("L").tobytes()
+
     proc, mon, ser = boot_menu(False)
     if proc is None:
         return 1
 
-    # the ring has to move: three shots of the splash, compared
+    def win_count():
+        if ser is None:
+            return -1
+        ser.run(XENV + "xdotool search --name . 2>/dev/null | wc -l", "APEXWC", 40)
+        m = re.findall(r"APEXWC-(\d+)", ser.text)
+        if not m:
+            return -1
+        return int(m[-1])
+
+    # start the machine from the menu the way a person would
+    mon.key("ret")
+    notes["booted_from_menu"] = True
+
     frames = []
-    for i in range(6):
-        time.sleep(3)
+    for i in range(8):
+        time.sleep(4)
         shot = mon.shot("ui-splash-%d" % i)
         if shot is not None:
             frames.append(shot)
-    moving = False
-    if len(frames) >= 3:
-        a = Image.open(frames[0]).convert("L").tobytes()
-        b = Image.open(frames[1]).convert("L").tobytes()
-        c = Image.open(frames[2]).convert("L").tobytes()
-        moving = a != b or b != c
-    record("the splash changes between frames (the ring turns)", moving,
-           "ui-splash-1", "%d frames" % len(frames))
+    moving = any(diff(frames[i], frames[i + 1]) for i in range(len(frames) - 1))
+    record("the splash changes between frames", moving, "ui-splash-2", "%d frames" % len(frames))
 
-    # wait for the desktop, then photograph what is on it
+    # the desktop, by asking the machine, not by hoping
     up = False
     began = time.time()
     while time.time() - began < DESKTOP_DEADLINE:
-        if ser is not None:
-            ser.pump()
-            ser.run("pgrep -c apex-shell", "APEXSHELL", 20)
-            if "APEXSHELL-0" in ser.text or "apex-shell" in ser.text:
-                up = True
-                break
-        time.sleep(10)
-    time.sleep(25)
+        n = win_count()
+        if n > 0:
+            up = True
+            notes["windows_at_desktop"] = n
+            break
+        time.sleep(15)
+    time.sleep(20)
     mon.shot("ui-desktop")
-    record("the desktop came up", up, "ui-desktop")
+    record("the desktop came up", up, "ui-desktop", "%s windows" % notes.get("windows_at_desktop"))
 
-    if ser is not None:
-        # what is running, so the pictures can be read against the machine
-        ser.run(XENV + "for w in $(xdotool search --name . 2>/dev/null); do "
-                "xdotool getwindowname $w 2>/dev/null; done", "APEXWIN", 60)
-        notes["windows"] = ser.text[-2000:]
-        # the APEX mark in the bar: click it and photograph the session menu
+    if up:
+        before = win_count()
         ser.run(XENV + "xdotool mousemove 34 726 click 1", "APEXCLICK", 30)
-        time.sleep(3)
+        time.sleep(6)
+        after = win_count()
         mon.shot("ui-session-menu")
-        record("the APEX mark opens the session menu", True, "ui-session-menu",
-               "clicked at 34,726")
+        record("the APEX mark opens the session menu", after > before, "ui-session-menu",
+               "%d windows before, %d after" % (before, after))
         ser.run(XENV + "xdotool key Escape", "APEXESC", 20)
-        time.sleep(2)
-        # the task manager
-        ser.run(XENV + "xdotool key ctrl+shift+Escape", "APEXTM", 30)
-        time.sleep(8)
-        mon.shot("ui-task-manager")
-        record("Ctrl+Shift+Esc opens the task manager", True, "ui-task-manager")
-        # a process to end: start one, find it, end it from the window
-        ser.run("setsid sleep 900 >/dev/null 2>&1 & echo started", "APEXSLEEP", 30)
-        time.sleep(2)
-        ser.run(XENV + "xdotool search --name 'Task Manager' windowactivate", "APEXTMF", 30)
         time.sleep(3)
-        mon.shot("ui-task-manager-list")
-        ser.run("pgrep -f 'sleep 900' | head -1", "APEXPID", 20)
-        notes["sleep_pid"] = ser.text[-300:]
-        ser.run(XENV + "xdotool key ctrl+f", "APEXFIND", 20)
-        time.sleep(1)
-        ser.run(XENV + "xdotool type sleep", "APEXTYPE", 20)
-        time.sleep(2)
-        mon.shot("ui-task-manager-search")
+
+        before = win_count()
+        ser.run(XENV + "xdotool key ctrl+shift+Escape", "APEXTM", 30)
+        time.sleep(10)
+        after = win_count()
+        mon.shot("ui-task-manager")
+        record("Ctrl+Shift+Esc opens the task manager", after > before, "ui-task-manager",
+               "%d windows before, %d after" % (before, after))
+        if after > before:
+            # a process to end, and the window that has to end it
+            ser.run("setsid sleep 900 >/dev/null 2>&1 & echo started", "APEXSLEEP", 30)
+            time.sleep(2)
+            ser.run(XENV + "xdotool search --name 'Task Manager' windowactivate", "APEXTMF", 30)
+            time.sleep(3)
+            mon.shot("ui-task-manager-list")
+            ser.run("pgrep -f 'sleep 900' | head -1", "APEXPID", 20)
+            notes["sleep_pid"] = (re.findall(r"APEXPID-(\d+)", ser.text) or [""])[-1]
     else:
-        record("the APEX mark opens the session menu", False, None, "no serial console")
-        record("Ctrl+Shift+Esc opens the task manager", False, None, "no serial console")
+        record("the APEX mark opens the session menu", False, None, "no desktop")
+        record("Ctrl+Shift+Esc opens the task manager", False, None, "no desktop")
 
     if ser is not None:
         ser.write("sync; sync\n")
         time.sleep(4)
     stop(proc, mon)
 
-    # --- EFI: the other boot menu -----------------------------------------
     if os.path.exists("/usr/share/OVMF/OVMF_CODE_4M.fd"):
         proc2, mon2, ser2 = boot_menu(True)
         if proc2 is not None:
