@@ -341,6 +341,16 @@ def boot_installed(label, login=False):
         # log in as the account the installer created, then let the desktop
         # draw before the picture
         time.sleep(6)
+        # the first-run welcome is on screen: photograph it, then walk it with
+        # the keyboard the way a person would, and photograph what is behind it
+        mon.shot("installed-welcome")
+        for _ in range(7):
+            try:
+                mon.key("ret")
+            except Exception:
+                pass
+            time.sleep(3)
+        time.sleep(10)
         type_keys(mon, "apex1234")
         mon.key("ret")
         print("logged in on the installed machine", flush=True)
