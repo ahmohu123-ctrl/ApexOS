@@ -62,19 +62,27 @@ jobs:
           SHA=$(awk '{print $1}' /tmp/ApexOS.iso.sha256)
           SIZE=$(du -h "/tmp/ApexOS-${{ inputs.tag }}.iso" | cut -f1)
           cat > /tmp/notes.md <<'NOTES'
-          ApexOS 1.0, built from the APEX image.
+          ApexOS 1.0.1, built from the APEX image.
 
-          - Debian 12 base, XFCE, the APEX shell (launcher card, bottom bar, status cluster)
-          - Brave is the only browser installed; Arabic is available from the عربي chip
-          - Settings: our own app - System, Storage, Display, Sound, Network, Language, About
-          - Boots on BIOS and UEFI. Live only: this build has no persistence yet, so
-            files and settings are lost when you reboot.
+          What this build does, all of it checked on one machine in one run: it boots from a
+          USB stick, installs onto a disk (whole disk, nothing kept), reboots straight to the
+          desktop with no login prompt, shows the APEX welcome once on that first boot, and
+          files written on the installed system are still there after the next reboot.
 
-          Write it to a USB stick with Rufus (ISO Image mode), boot from it, done.
+          - Debian 12 base, XFCE, the APEX shell: launcher card, bottom bar, status cluster
+          - Brave is the only browser installed; English by default, Arabic from the عربي chip
+          - First-boot welcome: the greeting types itself out, the language step really sets
+            the system language, the Wi-Fi step really connects. It never comes back.
+          - Settings: our own app - System, Personalization, Storage, Display, Sound, Network,
+            Login, Updates, Language, About, all reading live values
+          - Autologin on by default, with a working switch in Settings to ask for the password
+          - Boots on BIOS and UEFI
+
+          The install erases the whole disk you choose. Write the ISO to a USB stick with
+          Rufus in ISO Image mode, boot from it, and use the Install tile.
           The Arabic quick-start guide is attached to this release.
 
           **sha256**
-          NOTES
           echo '```' >> /tmp/notes.md
           echo "$SHA  ApexOS-${{ inputs.tag }}.iso" >> /tmp/notes.md
           echo '```' >> /tmp/notes.md
