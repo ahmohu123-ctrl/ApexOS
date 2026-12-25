@@ -217,6 +217,36 @@ def stop(proc, mon):
         proc.kill()
 
 
+def shutdown(proc, mon, ser, timeout=150):
+    """Flush the guest's writes and power it down, so nothing sits in its page
+    cache when the machine goes away. Killing QEMU a few seconds after the
+    guest writes a file loses that file, and that is not the installed
+    system's fault: it is this harness's. Fall back to quit if the guest will
+    not come down on its own."""
+    if ser is not None:
+        try:
+            ser.write("sync; sync\n")
+        except Exception:
+            pass
+        time.sleep(8)
+        try:
+            mon.cmd("system_powerdown")
+        except Exception:
+            pass
+        began = time.time()
+        while time.time() - began < timeout:
+            if proc.poll() is not None:
+                print("guest powered down cleanly after %ds" % int(time.time() - began), flush=True)
+                return
+            try:
+                ser.pump()
+            except Exception:
+                pass
+            time.sleep(2)
+        print("guest did not power down in %ds, killing it" % timeout, flush=True)
+    stop(proc, mon)
+
+
 def boot_menu(mon, ser):
     for delay in (4, 12):
         time.sleep(delay if delay == 4 else delay - 4)
@@ -291,7 +321,7 @@ def install_phase():
     if not ok:
         print(ser.text[-3000:], flush=True)
     (WORK / "installer-log.txt").write_text(ser.text[-20000:])
-    stop(proc, mon)
+    shutdown(proc, mon, ser)
     return ok
 
 
@@ -304,6 +334,9 @@ def boot_installed(label, login=False):
     print("%s reported: %s" % (label, got), flush=True)
     if got:
         mon.shot(label)
+        # the report has just written its proof file; give the guest's own
+        # journal time to commit it before this harness powers the machine off
+        time.sleep(6)
     if got and login:
         # log in as the account the installer created, then let the desktop
         # draw before the picture
@@ -329,7 +362,7 @@ def main():
         return 1
     first = ser.text
     (WORK / "first-boot.log").write_text(first[-20000:])
-    stop(proc, mon)
+    shutdown(proc, mon, ser)
     proof_first = section(first, "proof file")
     print("proof file on first boot: %s" % proof_first, flush=True)
 
@@ -342,7 +375,7 @@ def main():
         return 1
     second = ser.text
     (WORK / "second-boot.log").write_text(second[-20000:])
-    stop(proc, mon)
+    shutdown(proc, mon, ser)
 
     inspect_image("second-boot")
 
