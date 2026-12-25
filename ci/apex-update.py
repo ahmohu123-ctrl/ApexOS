@@ -9,6 +9,7 @@ them.
 """
 import os
 import re
+import shutil
 import subprocess
 import threading
 
@@ -242,9 +243,28 @@ class Updater:
         return False
 
     def launch(self, what):
-        cmd = "steam" if what == "steam" else "apex-wine"
+        """Start the program for real, with the settings a machine without a GPU
+        needs: on a VM Steam's GPU compositing is what leaves the window black
+        or never up at all."""
+        out = None
+        env = None
+        if what == "steam":
+            cmd = shutil.which("steam") or "/usr/games/steam"
+            argv = [cmd]
+            env = dict(os.environ)
+            if not os.path.exists("/dev/dri/renderD128"):
+                argv += ["-cef-disable-gpu", "-cef-disable-gpu-compositing"]
+                env["LIBGL_ALWAYS_SOFTWARE"] = "1"
+            try:
+                out = open("/tmp/apex-steam.log", "ab")
+            except OSError:
+                out = None
+        else:
+            argv = ["apex-wine"]
         try:
-            subprocess.Popen([cmd], start_new_session=True)
+            subprocess.Popen(argv, start_new_session=True, env=env,
+                             stdout=out if out is not None else subprocess.DEVNULL,
+                             stderr=subprocess.STDOUT if out is not None else subprocess.DEVNULL)
             self.games_state.set_text("Started %s." % ("Steam" if what == "steam" else "Wine"))
         except Exception as exc:
             self.games_state.set_text("%s could not start: %s" % (what, exc))
