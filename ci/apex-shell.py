@@ -372,6 +372,7 @@ class Shell:
     def desktop_entries(self):
         home = os.path.expanduser("~")
         entries = [
+            ("Install ApexOS", "apex-apex", "install-apexos"),
             ("Home", "user-home", home),
             ("Downloads", "folder-download", os.path.join(home, "Downloads")),
             ("Games", "applications-games", os.path.join(home, "Desktop", "games")),
@@ -436,7 +437,9 @@ class Shell:
                 print("desktop spinner: %s" % exc, flush=True)
         before = self.window_count()
         try:
-            if target.startswith("trash:"):
+            if target == "install-apexos":
+                self.launch("apex-install")
+            elif target.startswith("trash:"):
                 self.launch("thunar trash:///")
             elif os.path.isdir(target):
                 self.launch("thunar %s" % target)
@@ -979,6 +982,8 @@ class Shell:
         # the installer has to run as root; the live session allows that
         # without a password, and the installed system does not use this
         argv = [cmd]
+        self.busy(True)
+        GLib.timeout_add(4000, lambda: (self.busy(False), False)[1])
         subprocess.Popen(argv, start_new_session=True)
 
     def run(self):
