@@ -1,0 +1,70 @@
+name: session-check
+
+# Boots the newest build and asks the machine why the desktop looks the way it
+# does: which autostart entries exist, whether the session script ran, and what
+# the session and shell logs say.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to test, such as build-130'
+        required: false
+        type: string
+  push:
+    paths:
+      - '.github/workflows/session-check.yml'
+      - 'ci/session-check.py'
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  session:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the ISO from the newest build release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/iso
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release list --limit 30 --json tagName \
+              --jq '[.[] | select(.tagName|startswith("build-"))][0].tagName')
+          fi
+          echo "using release $TAG"
+          gh release download "$TAG" -p '*.iso' -D /tmp/iso
+          ls -lh /tmp/iso
+
+      - name: Install QEMU and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils python3-pil
+
+      - name: Ask the machine
+        run: |
+          ISO=$(ls /tmp/iso/*.iso | head -1)
+          python3 ci/session-check.py "$ISO"
+
+      - name: Publish what it said
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/out
+          cp -r session-proof /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q .
+          git config user.email "apex@localhost"
+          git config user.name "ApexOS"
+          git checkout -q -b proof-session
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to publish"; exit 0; fi
+          git commit -q -m "session diagnosis"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" proof-session
