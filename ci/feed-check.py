@@ -324,9 +324,13 @@ def main():
     else:
         notes["added_line"] = False
 
-    reach = sh_run("curl -fsS --max-time 25 -o /dev/null -w '%%{http_code}' %s/Packages 2>/dev/null" % FEED, 60)
+    # the probe is only a courtesy check: the update below is what actually
+    # proves the feed, so this one reports its own error instead of silence
+    reach = sh_run("python3 -c \"import urllib.request,sys; "
+                   "r=urllib.request.urlopen('%s/Packages', timeout=25); "
+                   "print('http', r.status, len(r.read()))\" 2>&1" % FEED, 90)
     notes["packages_http"] = reach
-    record("the feed answers from inside the system", reach.strip().endswith("200"), None, reach.strip())
+    record("the feed answers from inside the system", "http 200" in reach, None, reach.strip()[:120])
 
     print("\n=== the update window's own commands ===", flush=True)
     ser.write("sudo -n /usr/local/bin/apex-update-run >/tmp/apex-feed-update.log 2>&1; "
