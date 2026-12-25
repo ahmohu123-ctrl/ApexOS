@@ -101,6 +101,7 @@ jobs:
           The Arabic quick-start guide is attached to this release.
 
           **sha256**
+          NOTES
           echo '```' >> /tmp/notes.md
           echo "$SHA  ApexOS-${{ steps.req.outputs.tag }}.iso" >> /tmp/notes.md
           echo '```' >> /tmp/notes.md
