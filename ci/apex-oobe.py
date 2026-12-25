@@ -45,36 +45,60 @@ CSS = """
 #sub { color: %(dim)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 13px; }
 #status { color: %(dim)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 12px; }
 #status.ok { color: %(accent)s; }
-.card {
+button.card, button.card:hover, button.card:focus, button.card:active, button.card:backdrop {
+  background-image: none;
   background-color: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.16);
   border-radius: 10px;
-  padding: 14px 18px;
+  padding: 12px 16px;
+  box-shadow: none;
+  outline: none;
+  text-shadow: none;
 }
-.card:hover { background-color: rgba(255,255,255,0.09); }
-.card.on {
-  background-color: rgba(47,191,113,0.16);
+button.card:hover { background-color: rgba(255,255,255,0.13); }
+button.card.on, button.card.on:hover, button.card.on:focus {
+  background-color: rgba(47,191,113,0.18);
   border: 1px solid %(accent)s;
 }
-.card label.big { color: %(fg)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 17px; font-weight: bold; }
-.card label.small { color: %(dim)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 11px; }
-.net { background-color: rgba(255,255,255,0.04); border-radius: 8px; padding: 10px 14px; }
-.net:hover { background-color: rgba(255,255,255,0.09); }
-.net.on { background-color: rgba(47,191,113,0.16); }
-.net label.ssid { color: %(fg)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 13px; }
-.net label.meta { color: %(dim)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 10px; }
-.pill {
-  background-color: %(accent)s;
+button.card label.big { color: %(fg)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 17px; font-weight: bold; }
+button.card label.small { color: %(dim)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 11px; }
+button.net, button.net:hover, button.net:focus, button.net:active {
+  background-image: none;
+  background-color: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
   border-radius: 8px;
-  padding: 8px 20px;
+  padding: 8px 12px;
+  box-shadow: none;
+  outline: none;
+  text-shadow: none;
 }
-.pill:hover { background-color: #3ad482; }
-.pill label { color: #05100a; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 13px; font-weight: bold; }
-.ghost { background-color: transparent; border-radius: 8px; padding: 8px 14px; }
-.ghost:hover { background-color: rgba(255,255,255,0.07); }
-.ghost label { color: %(dim)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 12px; }
-.ghost:hover label { color: %(fg)s; }
-entry { background-color: rgba(0,0,0,0.45); color: %(fg)s; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); }
+button.net:hover { background-color: rgba(255,255,255,0.12); }
+button.net.on { background-color: rgba(47,191,113,0.18); }
+button.net label.ssid { color: %(fg)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 13px; }
+button.net label.meta { color: %(dim)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 10px; }
+button.pill, button.pill:hover, button.pill:focus, button.pill:active {
+  background-image: none;
+  background-color: %(accent)s;
+  border: 1px solid %(accent)s;
+  border-radius: 8px;
+  padding: 7px 20px;
+  box-shadow: none;
+  outline: none;
+  text-shadow: none;
+}
+button.pill:hover { background-color: #3ad482; }
+button.pill label { color: #05100a; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 13px; font-weight: bold; }
+button.ghost, button.ghost:hover, button.ghost:focus, button.ghost:active {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  padding: 7px 12px;
+}
+button.ghost:hover { background-color: rgba(255,255,255,0.08); }
+button.ghost label { color: %(dim)s; font-family: Carlito, Noto Sans Arabic, Noto Sans; font-size: 12px; }
+button.ghost:hover label { color: %(fg)s; }
 #dots { color: %(dim)s; font-size: 13px; }
 """ % {"fg": FG, "dim": FG_DIM, "accent": ACCENT}
 
@@ -205,19 +229,14 @@ class Oobe:
 
     # ---- small helpers -----------------------------------------------------
     def button(self, label, cls, cb):
-        """A pill or a ghost. Drawn as an event box so the desktop theme has no
-        say in how it looks, and so the whole shape is clickable."""
+        """A pill, a ghost, or a card: a real button, styled for every state so
+        the desktop theme cannot repaint it into something else."""
         Gtk = self.Gtk
-        box = Gtk.EventBox()
-        box.get_style_context().add_class("pill" if cls == "go" else "ghost")
-        lab = Gtk.Label(label=label)
-        box.add(lab)
-        box.connect("button-release-event", lambda *_: (cb(), True)[1])
-        box.set_visible_window(False)
-        box.set_halign(Gtk.Align.START)
-        box.set_valign(Gtk.Align.CENTER)
-        box.text = lab
-        return box
+        b = Gtk.Button(label=label)
+        b.get_style_context().add_class({"go": "pill", "flat": "ghost"}.get(cls, cls))
+        b.set_relief(Gtk.ReliefStyle.NONE)
+        b.connect("clicked", lambda *_: cb())
+        return b
 
     def label(self, text, name=None, cls=None):
         Gtk = self.Gtk
@@ -381,9 +400,9 @@ class Oobe:
             return
         self.net_status.set_text("%d network%s in range." % (len(seen), "" if len(seen) == 1 else "s"))
         for ssid, (signal, security) in sorted(seen.items(), key=lambda kv: -kv[1][0])[:6]:
-            row = Gtk.EventBox()
+            row = Gtk.Button()
             row.get_style_context().add_class("net")
-            row.set_visible_window(False)
+            row.set_relief(Gtk.ReliefStyle.NONE)
             inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             bars = "\u2582\u2584\u2586\u2588"[:max(1, min(4, signal // 25 + 1))]
             inner.pack_start(self.label(bars, None, "meta"), False, False, 0)
@@ -393,8 +412,7 @@ class Oobe:
                                       None, "meta"), False, False, 0)
             inner.pack_start(col, True, True, 0)
             row.add(inner)
-            row.connect("button-release-event",
-                        lambda _w, _e, s=ssid, sec=security: (self.choose_network(s, sec), True)[1])
+            row.connect("clicked", lambda _w, s=ssid, sec=security: self.choose_network(s, sec))
             self.net_list.pack_start(row, False, False, 0)
         self.net_list.show_all()
         self.pw_row.hide()
@@ -492,9 +510,9 @@ class Oobe:
         self.back.set_opacity(1.0 if idx > 0 else 0.35)
         last = idx == len(self.pages) - 1
         self.next.set_visible(not last)
-        self.next.text.set_text("Next")
+        self.next.set_label("Next")
         if idx == 2:
-            self.next.text.set_text("Continue")
+            self.next.set_label("Continue")
         if last:
             self.done_summary.set_text("Language: %s    Network: %s"
                                        % ("Arabic" if self.lang == "ar" else "English",
