@@ -8,7 +8,7 @@
 # onto it, creates the user, installs GRUB for both BIOS and UEFI, and leaves
 # the machine ready to boot on its own. Nothing from the disk survives.
 set -eu
-trap 'rc=$?; if [ $rc -ne 0 ]; then echo "APEX-INSTALL-FAILED at line $LINENO (status $rc)" | tee -a /var/log/apex-install.log > /dev/ttyS0 2>/dev/null; fi' EXIT
+trap 'rc=$?; if [ $rc -ne 0 ]; then echo "APEX-INSTALL-FAILED at line $LINENO (status $rc): $BASH_COMMAND" | tee -a /var/log/apex-install.log > /dev/ttyS0 2>/dev/null; fi' EXIT
 
 LOG=/var/log/apex-install.log
 exec >"$LOG" 2>&1
@@ -114,6 +114,7 @@ EOF
 # their initramfs hooks mount a throwaway overlay over the root: on a USB stick
 # that is the point, on a disk it means every write is discarded at shutdown.
 say "taking the live boot machinery out of the installed system"
+set +e
 for pkg in live-boot live-boot-initramfs-tools live-config live-config-systemd live-tools; do
   if chroot /target dpkg -s "$pkg" >/dev/null 2>&1; then
     chroot /target dpkg --purge --force-all "$pkg" >/dev/null 2>&1 || say "could not purge $pkg"
@@ -128,6 +129,8 @@ rm -f /target/etc/initramfs-tools/conf.d/live.conf \
 if [ -f /target/etc/fstab ]; then
   sed -i '/[[:space:]]overlay[[:space:]]/d' /target/etc/fstab
 fi
+set -e
+say "live boot machinery handled, carrying on"
 
 echo "$HOSTNAME_NEW" > /target/etc/hostname
 cat > /target/etc/hosts <<EOF
