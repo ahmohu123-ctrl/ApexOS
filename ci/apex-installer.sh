@@ -147,6 +147,14 @@ for f in /target/etc/lightdm/lightdm.conf /target/etc/lightdm/lightdm.conf.d/50-
   grep -q '^autologin-user-timeout=' "$f" || echo "autologin-user-timeout=0" >> "$f"
   grep -q '^autologin-session=' "$f" || echo "autologin-session=xfce" >> "$f"
 done
+# the serial console is how the build reads the machine back. On the installed
+# system the live user does not exist, so the console has to log in as the
+# account that was just created, or nothing can be asked of the machine.
+SER_CONF=/target/etc/systemd/system/serial-getty@ttyS0.service.d/autologin.conf
+if [ -e "$SER_CONF" ]; then
+  sed -i "s|^ExecStart=.*|ExecStart=-/sbin/agetty --autologin $USER_NAME --noclear %I \$TERM|" "$SER_CONF"
+fi
+
 # the live-only installer entry has no business on the installed system
 rm -f /target/usr/share/applications/apex-install.desktop
 
