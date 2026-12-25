@@ -109,6 +109,26 @@ UUID=$ROOT_UUID  /          ext4  errors=remount-ro  0 1
 UUID=$EFI_UUID   /boot/efi  vfat  umask=0077         0 1
 EOF
 
+# --- the live system's own boot machinery must not come along ---------------
+# the image is built as a live medium, so it carries live-boot and live-config.
+# their initramfs hooks mount a throwaway overlay over the root: on a USB stick
+# that is the point, on a disk it means every write is discarded at shutdown.
+say "taking the live boot machinery out of the installed system"
+for pkg in live-boot live-boot-initramfs-tools live-config live-config-systemd live-tools; do
+  if chroot /target dpkg -s "$pkg" >/dev/null 2>&1; then
+    chroot /target dpkg --purge --force-all "$pkg" >/dev/null 2>&1 || say "could not purge $pkg"
+    say "purged $pkg"
+  fi
+done
+rm -rf /target/lib/live /target/usr/lib/live /target/etc/live /target/run/live /target/var/lib/live
+rm -f /target/etc/initramfs-tools/conf.d/live.conf \
+      /target/etc/initramfs-tools/hooks/live \
+      /target/etc/initramfs-tools/scripts/live
+# a leftover overlay line in fstab would hide the real root just the same
+if [ -f /target/etc/fstab ]; then
+  sed -i '/[[:space:]]overlay[[:space:]]/d' /target/etc/fstab
+fi
+
 echo "$HOSTNAME_NEW" > /target/etc/hostname
 cat > /target/etc/hosts <<EOF
 127.0.0.1   localhost
@@ -199,6 +219,20 @@ say "grub.cfg is $(wc -c < /target/boot/grub/grub.cfg) bytes"
 
 say "rebuilding the initramfs for the installed system"
 chroot /target update-initramfs -u -k all || echo "initramfs rebuild failed"
+# the kernel that ends up in /boot gets an initramfs built from the installed
+# system alone, with no live hook left in it
+KVER=$(ls /target/lib/modules 2>/dev/null | head -1)
+if [ -n "$KVER" ]; then
+  say "building a plain initramfs for $KVER"
+  chroot /target update-initramfs -c -k "$KVER" || echo "initramfs build failed for $KVER"
+  ls -l "/target/boot/initrd.img-$KVER" 2>/dev/null || true
+fi
+# and the proof that the disk is not the stick: nothing live may be left
+if chroot /target dpkg -s live-boot >/dev/null 2>&1; then
+  say "WARNING: live-boot is still installed on the target"
+else
+  say "target has no live-boot: writes go to the disk"
+fi
 
 chroot /target systemctl enable lightdm 2>/dev/null || true
 chroot /target systemctl enable NetworkManager 2>/dev/null || true
