@@ -17,6 +17,8 @@ policykit-1
 # --- the pieces of the desktop that exist: file manager, terminal, settings ---
 thunar
 xfce4-terminal
+# --- the task manager: see what is running, and end what is stuck ---
+xfce4-taskmanager
 # --- look: dark rounded windows, real flat icons, the design's sans ---
 arc-theme
 papirus-icon-theme
