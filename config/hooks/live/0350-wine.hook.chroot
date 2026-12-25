@@ -1,0 +1,14 @@
+#!/bin/sh
+# Wine in the image, so a downloaded .exe runs on a fresh install with no setup.
+# Both architectures: half the games people download are 32-bit, and a 32-bit
+# installer needs wine32 to run at all.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+dpkg --add-architecture i386
+apt-get update || true
+apt-get install -y --no-install-recommends wine wine64 wine32:i386 || \
+  apt-get install -y --no-install-recommends wine wine64 || true
+if command -v update-mime-database >/dev/null 2>&1; then
+  update-mime-database /usr/share/mime || true
+fi
+command -v wine >/dev/null 2>&1 && echo "wine: $(wine --version 2>/dev/null)" || echo "wine: MISSING"
