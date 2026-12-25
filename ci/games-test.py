@@ -25,9 +25,10 @@ WORK.mkdir(exist_ok=True)
 QMP = "/tmp/apex-games-qmp.sock"
 SER = "/tmp/apex-games-serial.sock"
 SERIAL = pathlib.Path("games-serial.log")
-RAM_MB = 4096
+RAM_MB = 3072
 W, H = 1344, 756
 BOOT_DEADLINE = int(os.environ.get("BOOT_TIMEOUT", "1800"))
+ONLINE_BOOT_DEADLINE = int(os.environ.get("ONLINE_BOOT_TIMEOUT", "2700"))
 INSTALL_DEADLINE = int(os.environ.get("INSTALL_TIMEOUT", "3000"))
 GAMES_DEADLINE = int(os.environ.get("GAMES_TIMEOUT", "1800"))
 STEAM_DEADLINE = int(os.environ.get("STEAM_TIMEOUT", "900"))
@@ -143,7 +144,7 @@ def qemu_cmd(stick=None, disk=None, net=False):
     accel = "kvm" if os.path.exists("/dev/kvm") and os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg,thread=multi"
     cmd = [
         "qemu-system-x86_64",
-        "-m", str(RAM_MB), "-smp", "4", "-accel", accel,
+        "-m", str(RAM_MB), "-smp", "2", "-accel", accel,
         "-display", "none",
         "-vga", "none", "-device", f"VGA,edid=on,xres={W},yres={H}",
         "-qmp", f"unix:{QMP},server=on,wait=off",
@@ -292,8 +293,12 @@ def main():
     mon, ser = connect(proc)
     if mon is None or ser is None:
         return 1
-    if not ser.wait_for("APEX-REPORT-END", BOOT_DEADLINE):
+    if not ser.wait_for("APEX-REPORT-END", ONLINE_BOOT_DEADLINE):
         print("the installed system did not come up", flush=True)
+        tail = ser.text[-2000:]
+        print(tail, flush=True)
+        (WORK / "games.json").write_text(json.dumps(
+            {"passed": False, "failed_at": "online boot", "serial_tail": tail}, indent=2))
         stop(proc, mon)
         return 1
     time.sleep(12)
