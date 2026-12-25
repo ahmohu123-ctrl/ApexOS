@@ -663,6 +663,72 @@ def page_personalization():
     return scrolled(p)
 
 
+def autologin_user():
+    body = read("/etc/lightdm/lightdm.conf.d/50-apex.conf")
+    m = re.search(r'^autologin-user=(\S+)', body, re.M)
+    return m.group(1) if m else ""
+
+
+def page_login():
+    p = page("Login")
+    current = autologin_user()
+    c = card()
+    body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    body.get_style_context().add_class("row")
+    head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+    head.pack_start(label("Sign in automatically", "h2"), False, False, 0)
+    switch = Gtk.Switch()
+    switch.set_active(bool(current))
+    head.pack_end(switch, False, False, 0)
+    body.pack_start(head, False, False, 0)
+    body.pack_start(label("On: the computer goes straight to the desktop as %s. "
+                          "Off: it asks for the password at startup."
+                          % (current or "your account"), "k", 0.0, True), False, False, 0)
+
+    def on_toggle(_sw, _state):
+        want = "on" if _sw.get_active() else "off"
+        subprocess.Popen(["sudo", "-n", "/usr/local/bin/apex-autologin", want], start_new_session=True)
+
+    switch.connect("state-set", on_toggle)
+    c.pack_start(body, False, False, 0)
+    p.pack_start(c, False, False, 0)
+    p.pack_start(label("Changing this takes effect the next time the computer starts.", "k", 0.0, True), False, False, 0)
+    return scrolled(p)
+
+
+def page_updates():
+    p = page("Updates")
+    c = card()
+    c.pack_start(row(label("ApexOS version"), label(apex_version(), "v", 1.0)), False, False, 0)
+    c.pack_start(separator(), False, False, 0)
+    c.pack_start(row(label("Kernel"), label(kernel(), "v", 1.0)), False, False, 0)
+    c.pack_start(separator(), False, False, 0)
+    last = read("/var/log/apex-last-update")
+    c.pack_start(row(label("Last update"), label(last or "Never checked here", "v", 1.0)), False, False, 0)
+    p.pack_start(c, False, False, 0)
+
+    c2 = card()
+    body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    body.get_style_context().add_class("row")
+    body.pack_start(label("Security updates install themselves in the background.", "h2"), False, False, 0)
+    body.pack_start(label("ApexOS uses the Debian security archive. You can check for and "
+                          "install updates now instead of waiting.", "k", 0.0, True), False, False, 0)
+    btn = Gtk.Button(label="Check for updates")
+    btn.get_style_context().add_class("flat2")
+
+    def on_check(_b):
+        if os.path.exists("/usr/local/bin/apex-update"):
+            subprocess.Popen(["sudo", "-n", "/usr/local/bin/apex-update"], start_new_session=True)
+
+    btn.connect("clicked", on_check)
+    foot = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+    foot.pack_end(btn, False, False, 0)
+    body.pack_start(foot, False, False, 0)
+    c2.pack_start(body, False, False, 0)
+    p.pack_start(c2, False, False, 0)
+    return scrolled(p)
+
+
 SECTIONS = [
     ("System", "computer", page_system),
     ("Personalization", "preferences-desktop-wallpaper", page_personalization),
@@ -670,6 +736,8 @@ SECTIONS = [
     ("Display", "video-display", page_display),
     ("Sound", "audio-volume-high", page_sound),
     ("Network", "network-wireless", page_network),
+    ("Login", "system-users", page_login),
+    ("Updates", "system-software-update", page_updates),
     ("Language", "preferences-desktop-locale", page_language),
     ("About", "help-about", page_about),
 ]
