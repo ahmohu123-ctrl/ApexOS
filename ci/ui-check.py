@@ -244,8 +244,18 @@ def main():
             return -1
         return int(m[-1])
 
-    # start the machine from the menu the way a person would
-    mon.key("ret")
+    # start the machine from the menu the way a person would: press ENTER
+    # until the kernel is running, because one early press lands before the
+    # menu is on screen and leaves the machine sitting there
+    began = time.time()
+    while time.time() - began < 90:
+        mon.key("ret")
+        time.sleep(4)
+        if ser is not None:
+            ser.pump()
+            if "Linux version" in ser.text or "live-boot" in ser.text:
+                print("the kernel is running after %ds" % int(time.time() - began), flush=True)
+                break
     notes["booted_from_menu"] = True
 
     frames = []
