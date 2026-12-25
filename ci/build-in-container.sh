@@ -19,8 +19,11 @@ lb build 2>&1 | tee /build/build.log
 # of the distribution it was built on. Rewrite every generated menu, then
 # rebuild only the image: this is what makes the boot menu say ApexOS on both
 # BIOS (isolinux) and EFI (grub).
-# The two ways back into a machine that will not start properly, in both menus.
-python3 ci/add-recovery-entries.py binary
+# Every boot menu says ApexOS, on BIOS and on EFI, with the two ways back into
+# a machine that will not start properly. The big title on the BIOS menu is a
+# picture, so it is replaced, not renamed.
+python3 ci/brand-boot-menus.py binary \
+  config/includes.chroot/usr/share/plymouth/themes/apex/splash.png
 
 grep -rl "Debian GNU/Linux" binary/ 2>/dev/null | while read -r f; do
   sed -i "s|Debian GNU/Linux 12 (bookworm)|ApexOS|g; s|Debian GNU/Linux|ApexOS|g" "$f"
