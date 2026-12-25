@@ -1,0 +1,10 @@
+#!/bin/sh
+# Register the apex-desktop package inside the built system, so dpkg knows the
+# shell, the settings window, the welcome and the update window are a package
+# and the update window can upgrade them later.
+set -e
+for deb in /opt/apex/repo/apex-desktop_*.deb; do
+  [ -e "$deb" ] || continue
+  dpkg -i "$deb" || true
+done
+dpkg -s apex-desktop >/dev/null 2>&1 && echo "apex-desktop registered" || echo "apex-desktop NOT registered"
