@@ -34,12 +34,16 @@ window { background: %(bg)s; }
 .pct { font-size: 34px; font-weight: 700; color: %(fg)s; }
 .bar trough { min-height: 10px; border-radius: 5px; background: #202b3d; }
 .bar progress { min-height: 10px; border-radius: 5px; background: %(accent)s; }
+button.card2 { background-image: none; background-color: %(card)s; border-radius: 10px;
+               border: 1px solid #26334a; padding: 12px 16px; }
+button.card2:hover { background-color: #1b2333; }
+button.card2 label { color: %(fg)s; }
 button.flat2 { background-image: none; background-color: #1d2739; color: %(fg)s;
                border-radius: 8px; padding: 7px 16px; border: 1px solid #26334a; }
 button.go { background-image: none; background-color: %(accent)s; color: #04140b;
             font-weight: 700; border-radius: 8px; padding: 7px 18px; border: none; }
 textview { background: #0f1520; color: %(fg)s; font-family: monospace; font-size: 11px; }
-""" % {"bg": BG, "side": SIDE, "fg": FG, "dim": DIM, "accent": ACCENT}
+""" % {"bg": BG, "side": SIDE, "card": CARD, "fg": FG, "dim": DIM, "accent": ACCENT}
 
 RUNNER = "/usr/local/bin/apex-update-run"
 
@@ -109,6 +113,31 @@ class Updater:
                           "You can keep working while the rest installs.", "k", 0.0, True)
         pane.pack_start(self.note, False, False, 0)
 
+        # --- Games: Steam and Wine, installed from here, on first use ---------
+        games = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        games.set_margin_top(4)
+        games.pack_start(label("Games", "h2"), False, False, 0)
+        games.pack_start(label("Steam with Steam Play for Windows games, and Wine to run a "
+                               "Windows program directly. Installed now, from this window.", "k", 0.0, True),
+                         False, False, 0)
+        self.games_state = label("", "k")
+        games.pack_start(self.games_state, False, False, 0)
+        grow = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.games_btn = Gtk.Button(label="Install games")
+        self.games_btn.get_style_context().add_class("go")
+        self.games_btn.connect("clicked", self.install_games)
+        grow.pack_start(self.games_btn, False, False, 0)
+        self.open_steam = Gtk.Button(label="Open Steam")
+        self.open_steam.get_style_context().add_class("flat2")
+        self.open_steam.connect("clicked", lambda *_: self.launch("steam"))
+        grow.pack_start(self.open_steam, False, False, 0)
+        self.open_wine = Gtk.Button(label="Open Wine")
+        self.open_wine.get_style_context().add_class("flat2")
+        self.open_wine.connect("clicked", lambda *_: self.launch("apex-wine"))
+        grow.pack_start(self.open_wine, False, False, 0)
+        games.pack_start(grow, False, False, 0)
+        pane.pack_start(games, False, False, 0)
+
         self.log = Gtk.TextView()
         self.log.set_editable(False)
         self.log.set_monospace(True)
@@ -137,7 +166,88 @@ class Updater:
         foot.pack_end(self.close_btn, False, False, 0)
         pane.pack_start(foot, False, False, 0)
 
+        self.pending_games = False
+        # without this the window is built and never shown: the whole update
+        # window would be a button that does nothing visible
+        self.win.show_all()
+        self.refresh_games()
+        self.sw.set_visible(False)
+        self.restart.set_visible(False)
+        self.close_btn.set_visible(False)
         threading.Thread(target=self.run_update, daemon=True).start()
+        GLib.idle_add(self.focus_games)
+
+    def focus_games(self):
+        """The Games button is the first thing the keyboard reaches, so the
+        window can be driven without a mouse."""
+        if self.games_btn.get_visible():
+            self.games_btn.grab_focus()
+        return False
+
+    def games_installed(self):
+        return os.path.exists("/var/lib/apex/games-installed")
+
+    def refresh_games(self):
+        if self.games_installed():
+            self.games_state.set_text("Installed. Steam and Wine are in the launcher.")
+            self.games_btn.hide()
+            self.open_steam.show()
+            self.open_wine.show()
+        else:
+            self.games_state.set_text("Not installed yet. About 600 MB, once.")
+            self.games_btn.show()
+            self.open_steam.hide()
+            self.open_wine.hide()
+
+    def install_games(self, *_):
+        if self.games_installed():
+            self.refresh_games()
+            return
+        if getattr(self, "update_running", False):
+            # one apt at a time: this waits for the update already on screen
+            self.pending_games = True
+            self.games_state.set_text("Waiting for the update above to finish, then installing.")
+            return
+        self.games_btn.set_sensitive(False)
+        self.games_state.set_text("Installing Steam and Wine. This takes a few minutes.")
+        threading.Thread(target=self.run_games, daemon=True).start()
+
+    def run_games(self):
+        argv = ["sudo", "-n", "/usr/local/bin/apex-games-install"]
+        try:
+            proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    text=True, bufsize=1)
+        except Exception as exc:
+            GLib.idle_add(self.games_failed, "The games installer could not start: %s" % exc)
+            return
+        for line in proc.stdout:
+            GLib.idle_add(self.append, line)
+            GLib.idle_add(self.set_progress, -1, line.strip()[:90])
+        proc.wait()
+        GLib.idle_add(self.games_done, proc.returncode)
+
+    def games_done(self, code):
+        self.games_btn.set_sensitive(True)
+        if code == 0 and self.games_installed():
+            self.refresh_games()
+            self.games_state.set_text("Installed. Steam and Wine are in the launcher.")
+            self.open_steam.grab_focus()
+        else:
+            self.games_state.set_text("The games install did not finish. The details show where it stopped.")
+        return False
+
+    def games_failed(self, text):
+        self.games_btn.set_sensitive(True)
+        self.games_state.set_text(text)
+        return False
+
+    def launch(self, what):
+        cmd = "steam" if what == "steam" else "apex-wine"
+        try:
+            subprocess.Popen([cmd], start_new_session=True)
+            self.games_state.set_text("Started %s." % ("Steam" if what == "steam" else "Wine"))
+        except Exception as exc:
+            self.games_state.set_text("%s could not start: %s" % (what, exc))
 
     def toggle_details(self, *_):
         visible = self.sw.get_visible()
@@ -150,12 +260,17 @@ class Updater:
         self.log.scroll_to_iter(buf.get_end_iter(), 0.0, False, 0.0, 0.0)
 
     def set_progress(self, pct, detail):
+        if pct < 0:
+            if detail:
+                self.detail.set_text(detail)
+            return
         self.pct.set_text("%d%%" % pct)
         self.bar.set_fraction(max(0.0, min(1.0, pct / 100.0)))
         if detail:
             self.detail.set_text(detail)
 
     def run_update(self):
+        self.update_running = True
         argv = ["sudo", "-n", RUNNER] if os.path.exists("/usr/bin/sudo") else [RUNNER]
         try:
             proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -184,6 +299,10 @@ class Updater:
         return False
 
     def finished(self, code):
+        self.update_running = False
+        if self.pending_games:
+            self.pending_games = False
+            self.install_games()
         if code == 0:
             self.set_progress(100, "Everything is up to date.")
             self.sub.set_text("Your system is up to date.")
