@@ -15,6 +15,12 @@ on:
       - 'ci/apex-*.sh'
   workflow_dispatch:
 
+# the feed branch is pushed from this workflow, so it needs to be allowed to
+# write to the repository - without this the push is refused with a 403
+permissions:
+  contents: write
+  actions: read
+
 concurrency:
   group: build-iso-${{ github.ref }}
   cancel-in-progress: true
