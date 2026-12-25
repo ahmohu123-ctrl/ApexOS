@@ -1,4 +1,5 @@
 name: install-gui-check
+# proof of the installer wizard
 
 # Proves the path a person actually takes: the Install tile, the wizard, and
 # the machine that comes out of it. Pictures at every step.
