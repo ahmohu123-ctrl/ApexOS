@@ -12,7 +12,7 @@ USER_NAME=$(id -un "${SUDO_USER:-root}" 2>/dev/null || echo "${SUDO_USER:-apex}"
 case "$WANT" in
   on)
     sed -i "/^autologin-user=/d" "$CONF"
-    printf 'autologin-user=%s\nautologin-user-timeout=0\nautologin-session=xfce\n' "$USER_NAME" >> "$CONF"
+    printf 'autologin-user=%s\nautologin-user-timeout=0\nautologin-session=apex\n' "$USER_NAME" >> "$CONF"
     ;;
   off)
     sed -i "/^autologin-user=/d" "$CONF"
