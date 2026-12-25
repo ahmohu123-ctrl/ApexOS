@@ -23,9 +23,12 @@ mkdir -p "$INC/usr/share/backgrounds/apex" "$PLY" \
 
 # --- brand assets, taken from the launcher's own repository ---
 say "fetching brand assets"
-curl -fsSL "$ASSET_BASE/logo-mark.png" -o "$PLY/mark.png"
+# raw.githubusercontent.com answers 503 under load often enough to have cost a
+# build, so every asset fetch retries before it gives up
+fetch() { curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --max-time 180 "$1" -o "$2"; }
+fetch "$ASSET_BASE/logo-mark.png" "$PLY/mark.png"
 for w in 400 500 600 700; do
-  curl -fsSL "$ASSET_BASE/fonts/inter-$w.ttf" -o "$INC/usr/share/fonts/truetype/inter/inter-$w.ttf"
+  fetch "$ASSET_BASE/fonts/inter-$w.ttf" "$INC/usr/share/fonts/truetype/inter/inter-$w.ttf"
 done
 
 # --- every image in the image: wallpaper, app tiles, boot splash ---
