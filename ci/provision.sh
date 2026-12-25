@@ -47,63 +47,6 @@ ImageDir=/usr/share/plymouth/themes/apex
 ScriptFile=/usr/share/plymouth/themes/apex/apex.script
 EOF
 
-cat > "$PLY/apex.script" <<'EOF'
-# APEX boot splash: the mark, a thin line that fills as the boot proceeds.
-# Every frame is a file, so nothing is drawn at runtime and nothing can stall.
-
-bg = Image("bg.png");
-logo = Image("logo.png");
-track = Image("track.png");
-
-screen_w = Window.GetWidth();
-screen_h = Window.GetHeight();
-
-bg_sprite = Sprite(bg, -10000);
-
-logo_x = screen_w / 2 - logo.GetWidth() / 2;
-logo_y = screen_h / 2 - logo.GetHeight() / 2 - 30;
-logo_sprite = Sprite(logo);
-logo_sprite.SetX(logo_x);
-logo_sprite.SetY(logo_y);
-
-bar_x = screen_w / 2 - track.GetWidth() / 2;
-bar_y = logo_y + logo.GetHeight() + 42;
-
-track_sprite = Sprite(track);
-track_sprite.SetX(bar_x);
-track_sprite.SetY(bar_y);
-
-bar_sprite = Sprite(Image("bar_00.png"));
-bar_sprite.SetX(bar_x);
-bar_sprite.SetY(bar_y);
-
-refresh = fun () {
-  p = Plymouth.GetProgress();
-  if (p < 0) p = 0;
-  if (p > 0.95) { bar_sprite.SetImage(Image("bar_19.png")); }
-  else if (p > 0.90) { bar_sprite.SetImage(Image("bar_18.png")); }
-  else if (p > 0.85) { bar_sprite.SetImage(Image("bar_17.png")); }
-  else if (p > 0.80) { bar_sprite.SetImage(Image("bar_16.png")); }
-  else if (p > 0.75) { bar_sprite.SetImage(Image("bar_15.png")); }
-  else if (p > 0.70) { bar_sprite.SetImage(Image("bar_14.png")); }
-  else if (p > 0.65) { bar_sprite.SetImage(Image("bar_13.png")); }
-  else if (p > 0.60) { bar_sprite.SetImage(Image("bar_12.png")); }
-  else if (p > 0.55) { bar_sprite.SetImage(Image("bar_11.png")); }
-  else if (p > 0.50) { bar_sprite.SetImage(Image("bar_10.png")); }
-  else if (p > 0.45) { bar_sprite.SetImage(Image("bar_09.png")); }
-  else if (p > 0.40) { bar_sprite.SetImage(Image("bar_08.png")); }
-  else if (p > 0.35) { bar_sprite.SetImage(Image("bar_07.png")); }
-  else if (p > 0.30) { bar_sprite.SetImage(Image("bar_06.png")); }
-  else if (p > 0.25) { bar_sprite.SetImage(Image("bar_05.png")); }
-  else if (p > 0.20) { bar_sprite.SetImage(Image("bar_04.png")); }
-  else if (p > 0.15) { bar_sprite.SetImage(Image("bar_03.png")); }
-  else if (p > 0.10) { bar_sprite.SetImage(Image("bar_02.png")); }
-  else if (p > 0.05) { bar_sprite.SetImage(Image("bar_01.png")); }
-  else { bar_sprite.SetImage(Image("bar_00.png")); }
-};
-
-Plymouth.SetRefreshFunction(refresh);
-EOF
 
 # --- desktop look ---
 say "writing the desktop look"
@@ -493,12 +436,38 @@ cat > "$XF/xfce4-keyboard-shortcuts.xml" <<'EOF'
       <property name="&lt;Super&gt;Return" type="string" value="xfce4-terminal"/>
       <property name="&lt;Super&gt;u" type="string" value="apex-update"/>
       <property name="&lt;Super&gt;w" type="string" value="apex-wine"/>
+      <property name="&lt;Super&gt;t" type="string" value="xfce4-terminal"/>
+      <property name="&lt;Super&gt;f" type="string" value="thunar"/>
+      <property name="&lt;Super&gt;e" type="string" value="thunar"/>
+      <property name="&lt;Super&gt;d" type="string" value="xfce4-showdesktop"/>
+      <property name="&lt;Primary&gt;&lt;Shift&gt;Escape" type="string" value="xfce4-taskmanager"/>
     </property>
   </property>
 </channel>
 EOF
 
+# --- a way in when the desktop does not come up: booting with
+# systemd.unit=multi-user.target lands on tty1, and tty1 logs the user in, so
+# the recovery entry in the boot menu ends at a shell he can use.
+install -d "$INC/etc/systemd/system/getty@tty1.service.d"
+cat > "$INC/etc/systemd/system/getty@tty1.service.d/apex-recovery.conf" <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin apex --noclear %I $TERM
+Type=simple
+EOF
+
 # --- English by default, Arabic one click away in the tray ---
+# --- one continuous splash: the last splash frame is kept on screen while X
+# starts, so the handoff to the desktop is not a black flash. plymouth has to
+# quit before X can take the display, so it quits and leaves its picture behind.
+install -d "$INC/etc/systemd/system/plymouth-quit.service.d"
+cat > "$INC/etc/systemd/system/plymouth-quit.service.d/apex-retain.conf" <<'EOF'
+[Service]
+ExecStart=
+ExecStart=/usr/bin/plymouth quit --retain-splash
+EOF
+
 cat > "$INC/etc/default/locale" <<'EOF'
 LANG=en_US.UTF-8
 LANGUAGE=en_US
