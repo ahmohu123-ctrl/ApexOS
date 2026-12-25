@@ -33,7 +33,10 @@ jobs:
         run: |
           RUN_ID="${{ inputs.run_id }}"
           if [ -z "$RUN_ID" ]; then
-            RUN_ID=$(gh run list --workflow=build-iso --status=success --limit=1 \
+            # the newest build, even if a later step of that run failed: the ISO
+            # is uploaded before the feed is published, so a red run can still
+            # hold the image we need to photograph
+            RUN_ID=$(gh run list --workflow=build-iso --limit=1 \
               --json databaseId --jq '.[0].databaseId')
           fi
           echo "testing build run $RUN_ID"
@@ -43,7 +46,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "${{ steps.pick.outputs.run_id }}" -n apexos-iso -D /tmp/iso
+          if ! gh run download "${{ steps.pick.outputs.run_id }}" -n apexos-iso -D /tmp/iso; then
+            OLD=$(gh run list --workflow=build-iso --status=success --limit=1 \
+              --json databaseId --jq '.[0].databaseId')
+            echo "no ISO on that run, falling back to the newest green build $OLD"
+            gh run download "$OLD" -n apexos-iso -D /tmp/iso
+          fi
           ls -lh /tmp/iso
 
       - name: Install QEMU, OVMF and tools
