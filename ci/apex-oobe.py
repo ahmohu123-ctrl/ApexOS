@@ -182,6 +182,10 @@ class Oobe:
         overlay.add_overlay(shade)
         shade.set_can_focus(False)
 
+        # the spark field sits under the card, so the card keeps every click
+        self.spark_area = self.build_sparks()
+        overlay.add_overlay(self.spark_area)
+
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
         self.stack.set_transition_duration(420)
@@ -190,15 +194,15 @@ class Oobe:
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         card.set_name("card")
+        self.card = card
+        self.mark_pix = None
         if os.path.exists(MARK_PNG):
             try:
                 from gi.repository import GdkPixbuf
-                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(MARK_PNG, 44, 44, True)
-                mark = Gtk.Image.new_from_pixbuf(pix)
-                mark.set_halign(Gtk.Align.START)
-                card.pack_start(mark, False, False, 0)
+                self.mark_pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(MARK_PNG, 44, 44, True)
             except Exception as exc:
                 log("mark failed: %s" % exc)
+        card.pack_start(self.build_mark(), False, False, 0)
         card.set_halign(Gtk.Align.CENTER)
         card.set_valign(Gtk.Align.CENTER)
         card.set_size_request(560, -1)
@@ -225,6 +229,8 @@ class Oobe:
         self.pages = [self.page_welcome(), self.page_language(), self.page_network(), self.page_done()]
         for page in self.pages:
             self.stack.add(page)
+
+        self.stack.connect("notify::visible-child", self.transition_vfx)
 
         self.win.show_all()
         self.win.connect("destroy", Gtk.main_quit)
@@ -278,6 +284,127 @@ class Oobe:
         self.caret_on = True
         self.GLib.timeout_add(520, self.blink)
         return page
+
+    # ---- light VFX: cheap, drawn in Cairo, and it stops when the welcome is --
+    def build_mark(self):
+        """The mark with a slow glow behind it: three translucent discs whose
+        alpha follows a sine at 20fps. No blur, no offscreen buffer, nothing
+        scaled per frame, so an Intel HD 4000 does not notice it."""
+        Gtk = self.Gtk
+        self.glow_phase = 0.0
+        area = Gtk.DrawingArea()
+        area.set_size_request(44 + 26, 44 + 26)
+        area.set_halign(Gtk.Align.START)
+        area.connect("draw", self.draw_mark)
+        self.mark_area = area
+        self.GLib.timeout_add(50, self.tick_glow)
+        return area
+
+    def tick_glow(self):
+        area = getattr(self, "mark_area", None)
+        if area is None or not area.get_realized():
+            return False
+        self.glow_phase += 0.085
+        area.queue_draw()
+        return True
+
+    def draw_mark(self, widget, cr):
+        import math
+        w = widget.get_allocated_width()
+        h = widget.get_allocated_height()
+        cx, cy = w / 2.0, h / 2.0
+        pulse = 0.5 + 0.5 * math.sin(self.glow_phase)
+        for base, alpha in ((17.0, 0.22), (22.0, 0.14), (28.0, 0.08)):
+            cr.set_source_rgba(0.184, 0.749, 0.443, alpha * (0.40 + 0.60 * pulse))
+            cr.arc(cx, cy, base + 3.0 * pulse, 0.0, 2.0 * math.pi)
+            cr.fill()
+        if self.mark_pix is not None:
+            self.Gdk.cairo_set_source_pixbuf(cr, self.mark_pix, cx - 22.0, cy - 22.0)
+            cr.paint()
+        return False
+
+    def build_sparks(self):
+        Gtk = self.Gtk
+        self.sparks = []
+        self.spark_running = False
+        area = Gtk.DrawingArea()
+        area.set_hexpand(True)
+        area.set_vexpand(True)
+        area.set_can_focus(False)
+        area.connect("draw", self.draw_sparks)
+        return area
+
+    def draw_sparks(self, widget, cr):
+        import math
+        if not self.sparks:
+            return False
+        for s in self.sparks:
+            fade = 1.0 - (s["age"] / s["life"])
+            if fade <= 0.0:
+                continue
+            cr.set_source_rgba(0.26, 0.88, 0.58, 0.72 * fade)
+            cr.arc(s["x"], s["y"], s["r"] * (0.6 + 0.4 * fade), 0.0, 2.0 * math.pi)
+            cr.fill()
+        return False
+
+    def burst(self):
+        """A short spark field across the card, thrown out on a step change and
+        gone in under a second."""
+        import math
+        import random
+        w = self.win.get_allocated_width() or 1344
+        h = self.win.get_allocated_height() or 756
+        self.sparks = []
+        for _ in range(34):
+            angle = random.uniform(0.0, 2.0 * math.pi)
+            speed = random.uniform(70.0, 230.0)
+            self.sparks.append({
+                "x": w / 2.0 + random.uniform(-150.0, 150.0),
+                "y": h / 2.0 + random.uniform(-110.0, 110.0),
+                "vx": math.cos(angle) * speed,
+                "vy": math.sin(angle) * speed,
+                "life": random.uniform(0.40, 0.85),
+                "age": 0.0,
+                "r": random.uniform(1.1, 2.6)})
+        if not self.spark_running:
+            self.spark_running = True
+            self.GLib.timeout_add(33, self.tick_sparks)
+
+    def tick_sparks(self):
+        dt = 0.033
+        alive = []
+        for s in self.sparks:
+            s["age"] += dt
+            if s["age"] >= s["life"]:
+                continue
+            s["x"] += s["vx"] * dt
+            s["y"] += s["vy"] * dt
+            s["vy"] += 130.0 * dt
+            alive.append(s)
+        self.sparks = alive
+        if self.spark_area.get_realized():
+            self.spark_area.queue_draw()
+        if not self.sparks:
+            self.spark_running = False
+            return False
+        return True
+
+    def transition_vfx(self, *_):
+        """The spark field and one soft fade on the card, on the same step
+        change; the stack itself slides."""
+        self.burst()
+        self.fade_step = 0
+        if not getattr(self, "fade_running", False):
+            self.fade_running = True
+            self.GLib.timeout_add(28, self.tick_fade)
+
+    def tick_fade(self):
+        self.fade_step += 1
+        self.card.set_opacity(min(1.0, 0.55 + 0.45 * (self.fade_step / 8.0)))
+        if self.fade_step >= 8:
+            self.fade_running = False
+            return False
+        return True
 
     def blink(self):
         self.caret_on = not self.caret_on
