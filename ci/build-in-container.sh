@@ -28,7 +28,17 @@ python3 ci/brand-boot-menus.py binary \
 grep -rl "Debian GNU/Linux" binary/ 2>/dev/null | while read -r f; do
   sed -i "s|Debian GNU/Linux 12 (bookworm)|ApexOS|g; s|Debian GNU/Linux|ApexOS|g" "$f"
 done || true
+# live-build stamps its stages: without clearing the stamp it prints "Skipping
+# binary_iso, already done" and the image on disk is the one built before the
+# menus were rewritten. That is exactly how a build shipped with Debian's menu
+# after the menu had been replaced.
+rm -f .build/binary_iso* live-image-amd64.hybrid.iso
 lb binary_iso 2>&1 | tee -a /build/build.log
+# and prove it, from the finished image, not from the working tree
+xorriso -osirrox on -indev live-image-amd64.hybrid.iso \
+  -extract /isolinux/isolinux.cfg /tmp/iso-isolinux.cfg >/dev/null 2>&1 || true
+echo "---- the menu inside the finished image ----"
+grep -E "menu label|label |menu title" /tmp/iso-isolinux.cfg 2>/dev/null || echo "could not read the menu back"
 
 echo "---- what the menus say now ----"
 grep -h -i "label\|menu label\|title\|menuentry" binary/isolinux/*.cfg 2>/dev/null | head -20 || true
