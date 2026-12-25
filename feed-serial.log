@@ -1,0 +1,192 @@
+
+Debian GNU/Linux 12 apex ttyS0
+
+apex login: apex (automatic login)
+
+Linux apex 6.1.0-59-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.195-1 (2026-12-16) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hapex@apex:~$ APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-25T21:20:47Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+ok   /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+overlay         1.5G   22M  1.5G   2% /
+--- boots seen ---
+2026-12-25T21:20:47Z boot on 6.1.0-59-amd64 apex
+Fri Dec 25 09:20:47 PM UTC 2026
+--- display ---
+Screen 0: minimum 320 x 200, current 1344 x 756, maximum 8192 x 8192
+Virtual-1 connected primary 1344x756+0+0 (normal left inverted right x axis y axis) 341mm x 192mm
+   1344x756      75.00*+
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            2971         322        2366          21         446        2649
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        3043248 kB
+MemFree:         2423504 kB
+MemAvailable:    2712780 kB
+Buffers:            2440 kB
+Cached:           433608 kB
+SReclaimable:      21696 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+1254 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+1372 python3 /usr/local/bin/apex-shell
+1375 picom --config /etc/xdg/picom/picom.conf
+1753 xfdesktop --reload
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+serial-getty@ttyS0.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1000.service
+wpa_supplicant.service
+--- wallpaper ---
+total 513
+-rw-r--r-- 1 root root 115364 Dec 25 20:24 apex-default.jpg
+-rw-r--r-- 1 root root 409507 Dec 25 20:24 apex-wallpaper.png
+Failed to init libxfconf: Error spawning command line “dbus-launch --autolaunch=43eabf10c2e744b1bb30452c9c845a9a --binary-syntax --close-stderr���: Child process exited with code 1.
+--- windows ---
+--- welcome ---
+-rwxr-xr-x 1 root root 28407 Dec 25 20:24 /usr/local/bin/apex-oobe
+welcome: will run on this login
+--- shell ---
+-rwxr-xr-x 1 root root  2237 Dec 25 20:24 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 41653 Dec 25 20:24 /usr/local/bin/apex-shell
+--- session trace ---
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace1/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-show -s true --create -t bool
++ xfconf-query -c xfdesktop -p /backdrop/screen0 -l
++ grep -E image-path$|last-image$
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /desktop-icons/show-home -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-filesystem -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-removable -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-trash -s false --create -t bool
++ xfdesktop --reload
+--- /tmp apex logs ---
+-rw-r--r-- 1 apex apex   172 Dec 25 21:20 /tmp/apex-picom.log
+-rw-r--r-- 1 apex apex 10853 Dec 25 21:20 /tmp/apex-session.log
+-rw-r--r-- 1 apex apex   452 Dec 25 21:20 /tmp/apex-shell.log
+--- shell log ---
+
+(apex-shell:1372): dbind-WARNING **: 21:20:41.775: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+/usr/local/bin/apex-shell:177: DeprecationWarning: Gdk.Screen.get_width is deprecated
+  self.W = self.screen.get_width()
+/usr/local/bin/apex-shell:178: DeprecationWarning: Gdk.Screen.get_height is deprecated
+  self.H = self.screen.get_height()
+--- picom log ---
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+--- top rss (KiB) ---
+117228 python3
+90252 Xorg
+61980 picom
+28336 unattended-upgr
+22232 xfdesktop
+19680 NetworkManager
+12236 systemd
+10624 systemd
+ 9632 pulseaudio
+ 9280 systemd-journal
+ 7972 systemd-logind
+ 7796 lightdm
+ 7008 lightdm
+ 6132 xfconfd
+ 5916 systemd-udevd
+APEX-REPORT-END
+echo FEED664096-BEGIN; dpkg-query -W -f='${Version}' apex-desktop 2>/dev/null; echo FEED664096-END
+[?2004lFEED664096-BEGIN
+1.0.2FEED664096-END
+[?2004hapex@apex:~$ echo FEED665096-BEGIN; grep -c apexos-feed /etc/apt/sources.list.d/apex.list 2>/dev/null || echo 0; echo FEED665096-END
+[?2004lFEED665096-BEGIN
+1
+FEED665096-END
+[?2004hapex@apex:~$ echo FEED666096-BEGIN; python3 -c "import urllib.request,sys; r=urllib.request.urlopen('https://raw.githubusercontent.com/ahmohu123-ctrl/apexos-feed/main/Packages', timeout=25); print('http', r.status, len(r.read()))" 2>&1; echo FEED666096-END
+[?2004lFEED666096-BEGIN
+sudo -n /usr/local/bin/apex-update-run >/tmp/apex-feed-update.log 2>&1; echo APEX-UPD-$?
+http 200 835
+FEED666096-END
+[?2004hapex@apex:~$ sudo -n /usr/local/bin/apex-update-run >/tmp/apex-feed-update.log 2>&1; echo APEX-UPD-$?
+[?2004lAPEX-UPD-0
+[?2004hapex@apex:~$ echo FEED727106-BEGIN; dpkg-query -W -f='${Version}' apex-desktop 2>/dev/null; echo FEED727106-END
+[?2004lFEED727106-BEGIN
+1.0.2+feed133FEED727106-END
+[?2004hapex@apex:~$ echo FEED728106-BEGIN; tail -12 /tmp/apex-feed-update.log; echo FEED728106-END
+[?2004lFEED728106-BEGIN
+1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Need to get 37.0 kB of archives.
+After this operation, 0 B of additional disk space will be used.
+Get:1 https://raw.githubusercontent.com/ahmohu123-ctrl/apexos-feed/main ./ apex-desktop 1.0.2+feed133 [37.0 kB]
+apt-listchanges: Reading changelogs...
+Fetched 37.0 kB in 1s (46.9 kB/s)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 162527 files and directories currently installed.)
+Preparing to unpack .../apex-desktop_1.0.2+feed133_all.deb ...
+Unpacking apex-desktop (1.0.2+feed133) over (1.0.2) ...
+Setting up apex-desktop (1.0.2+feed133) ...
+Processing triggers for desktop-file-utils (0.26-1) ...
+==> finished with status 0
+FEED728106-END
+[?2004hapex@apex:~$ export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; setsid /usr/local/bin/apex-update >/tmp/apex-update-win.log 2>&1 &
+[?2004l[1] 2155
+[?2004hapex@apex:~$ sync; sync
+[?2004l[1]+  Done                    setsid /usr/local/bin/apex-update > /tmp/apex-update-win.log 2>&1
+[?2004hapex@apex:~$ 

@@ -1,0 +1,33 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "name": "apex-desktop is installed as a package",
+      "passed": true,
+      "detail": "1.0.2"
+    },
+    {
+      "name": "the feed answers from inside the system",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "name": "the update path installs the feed's package",
+      "passed": true,
+      "detail": "1.0.2 -> 1.0.2+feed133"
+    },
+    {
+      "name": "the update window opens",
+      "passed": true,
+      "detail": "screenshot taken"
+    }
+  ],
+  "notes": {
+    "version_before": "1.0.2",
+    "ships_feed_line": "1",
+    "added_line": false,
+    "packages_http": "",
+    "version_after": "1.0.2+feed133",
+    "update_log": "1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\r\nNeed to get 37.0 kB of archives.\r\nAfter this operation, 0 B of additional disk space will be used.\r\nGet:1 https://raw.githubusercontent.com/ahmohu123-ctrl/apexos-feed/main ./ apex-desktop 1.0.2+feed133 [37.0 kB]\r\napt-listchanges: Reading changelogs...\r\nFetched 37.0 kB in 1s (46.9 kB/s)\r\n(Reading database ... \r(Reading database ... 5%\r(Reading database ... 10%\r(Reading database ... 15%\r(Reading database ... 20%\r(Reading database ... 25%\r(Reading database ... 30%\r(Reading database ... 35%\r(Reading database ... 40%\r(Reading database ... 45%\r(Reading database ... 50%\r(Reading database ... 55%\r(Reading database ... 60%\r(Reading database ... 65%\r(Reading database ... 70%\r(Reading database ... 75%\r(Reading database ... 80%\r(Reading database ... 85%\r(Reading database ... 90%\r(Reading database ... 95%\r(Reading database ... 100%\r(Reading database ... 162527 files and directories currently installed.)\r\r\nPreparing to unpack .../apex-desktop_1.0.2+feed133_all.deb ...\r\r\nUnpacking apex-desktop (1.0.2+feed133) over (1.0.2) ...\r\r\nSetting up apex-desktop (1.0.2+feed133) ...\r\r\nProcessing triggers for desktop-file-utils (0.26-1) ...\r\r\n==> finished with status 0"
+  }
+}
