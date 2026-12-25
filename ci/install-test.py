@@ -146,6 +146,15 @@ class Serial:
         return False
 
 
+def type_keys(mon, text):
+    """Type into the guest's keyboard: the login screen has the field focused."""
+    for ch in text:
+        code = KEYS.get(ch)
+        if code:
+            mon.key(code)
+            time.sleep(0.08)
+
+
 def qemu_cmd(iso=None, disk=None):
     accel = "kvm" if os.path.exists("/dev/kvm") and os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg,thread=multi"
     cmd = [
@@ -286,7 +295,7 @@ def install_phase():
     return ok
 
 
-def boot_installed(label):
+def boot_installed(label, login=False):
     proc = start(iso=None, disk=DISK)
     mon, ser = connect(proc)
     if mon is None or ser is None:
@@ -295,6 +304,16 @@ def boot_installed(label):
     print("%s reported: %s" % (label, got), flush=True)
     if got:
         mon.shot(label)
+    if got and login:
+        # log in as the account the installer created, then let the desktop
+        # draw before the picture
+        time.sleep(6)
+        type_keys(mon, "apex1234")
+        mon.key("ret")
+        print("logged in on the installed machine", flush=True)
+        for attempt in range(1, 6):
+            time.sleep(18)
+            mon.shot("installed-desktop" if attempt == 1 else "installed-desktop-%d" % attempt)
     return proc, mon, ser
 
 
@@ -304,7 +323,7 @@ def main():
         return 1
 
     print("\n=== phase 2: first boot of the installed disk ===", flush=True)
-    proc, mon, ser = boot_installed("installed-first-boot")
+    proc, mon, ser = boot_installed("installed-first-boot", login=True)
     if ser is None:
         print("FAILED: could not attach to the installed machine", flush=True)
         return 1
