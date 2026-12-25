@@ -543,7 +543,12 @@ sleep 25
   systemctl list-units --type=service --state=running --no-pager --no-legend | awk '{print $1}'
   echo "--- welcome ---"
   ls -l /usr/local/bin/apex-oobe 2>/dev/null || echo "welcome: missing"
-  [ -f /home/apex/.config/apex-oobe.done ] && echo "welcome: already done" || echo "welcome: will run on this login"
+  if ls /home/*/.config/apex-oobe.done >/dev/null 2>&1; then
+    echo "welcome: already done"
+  else
+    echo "welcome: will run on this login"
+  fi
+  ls -l /tmp/apex-oobe.log 2>/dev/null && tail -5 /tmp/apex-oobe.log 2>/dev/null || true
   echo "--- shell ---"
   ls -l /usr/local/bin/apex-shell /usr/local/bin/apex-session-start 2>&1 | head -4
   echo "--- session trace ---"
