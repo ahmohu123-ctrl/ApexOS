@@ -837,11 +837,20 @@ if bash "$ROOT/ci/make-apex-deb.sh" "$INC" "$INC/opt/apex/repo"; then
   mkdir -p "$INC/etc/apt/sources.list.d"
   cat > "$INC/etc/apt/sources.list.d/apex.list" <<'APEXREPO'
 # ApexOS's own pieces, so an installed system can update them like anything
-# else: the local copy is what the image ships, the remote feed is what lets a
+# else. The local copy is what the image ships; the remote feed is what lets a
 # fix reach a machine that is already installed.
 deb [trusted=yes] file:/opt/apex/repo ./
-deb [trusted=yes] https://raw.githubusercontent.com/ahmohu123-ctrl/ApexOS/apt-feed ./
 APEXREPO
+  # The remote feed only goes in once it actually exists: an apt source that
+  # 404s makes every apt-get update in the build fail, and it took a build down
+  # once already. The build that publishes the feed arms the next build.
+  FEED_URL="https://raw.githubusercontent.com/ahmohu123-ctrl/ApexOS/apt-feed"
+  if curl -fsS --max-time 20 -o /dev/null "$FEED_URL/Packages" 2>/dev/null; then
+    echo "deb [trusted=yes] $FEED_URL ./" >> "$INC/etc/apt/sources.list.d/apex.list"
+    say "the APEX feed is live: the image carries it"
+  else
+    say "the APEX feed is not published yet: this image ships the local source only"
+  fi
 else
   say "the apex package could not be built; the image still carries the files"
 fi
