@@ -31,7 +31,7 @@ BOOT_DEADLINE = int(os.environ.get("BOOT_TIMEOUT", "1800"))
 ONLINE_BOOT_DEADLINE = int(os.environ.get("ONLINE_BOOT_TIMEOUT", "2700"))
 INSTALL_DEADLINE = int(os.environ.get("INSTALL_TIMEOUT", "3000"))
 GAMES_DEADLINE = int(os.environ.get("GAMES_TIMEOUT", "1800"))
-STEAM_DEADLINE = int(os.environ.get("STEAM_TIMEOUT", "640"))
+STEAM_DEADLINE = int(os.environ.get("STEAM_TIMEOUT", "1500"))
 PASSWORD = "apex1234"
 
 
@@ -386,6 +386,8 @@ def main():
     began = time.time()
     shots = []
     n = 0
+    steam_win = ""
+    steam_probe = ""
     while time.time() - began < STEAM_DEADLINE:
         time.sleep(40)
         n += 1
@@ -395,6 +397,28 @@ def main():
             mon.key("shift")
         except Exception:
             pass
+        # ask the machine, not the screenshot: a Steam window on the display is
+        # the only thing that counts as "Steam opened"
+        ser.write("echo \"APEX-PROBE-%d win=$(( $(DISPLAY=:0 xdotool search --class steam "
+                  "2>/dev/null | wc -l) + $(DISPLAY=:0 xdotool search --name Steam "
+                  "2>/dev/null | wc -l) )) proc=$(pgrep -c -f steam 2>/dev/null || echo 0)\"\n" % n)
+        time.sleep(4)
+        ser.pump()
+        for line in ser.text.splitlines():
+            if line.startswith("APEX-PROBE-%d " % n):
+                steam_probe = line.strip()
+        if steam_probe and "win=" in steam_probe:
+            try:
+                windows = int(steam_probe.split("win=")[1].split()[0])
+            except (IndexError, ValueError):
+                windows = 0
+            if windows > 0:
+                steam_win = steam_probe
+                print("Steam window is up: %s" % steam_probe, flush=True)
+                time.sleep(6)
+                mon.shot("games-steam-window")
+                shots.append("games-steam-window")
+                break
         if n % 3 == 0:
             try:
                 mon.key("ret")
@@ -403,10 +427,27 @@ def main():
         name = "games-steam-%02d" % n
         mon.shot(name)
         shots.append(name)
+        print("waiting for a Steam window... %ds %s" % (int(time.time() - began), steam_probe), flush=True)
     result_shots = shots
+
+    if not steam_win:
+        # no window means Steam did not open, whatever the launcher said
+        ser.write("echo APEX-STEAM-LOG; tail -15 /home/apex/.steam/steam/logs/bootstrap_log.txt 2>/dev/null; "
+                  "tail -15 /tmp/apex-steam.log 2>/dev/null; tail -5 /home/apex/.steam/error.log 2>/dev/null; "
+                  "echo APEX-STEAM-LOG-END\n")
+        ser.wait_for("APEX-STEAM-LOG-END", 40)
+        tail = ser.text[-2500:]
+        (WORK / "games.json").write_text(json.dumps(
+            {"passed": False, "failed_at": "steam window", "steam_probe": steam_probe,
+             "serial_tail": tail}, indent=2))
+        print("\nFAIL: no Steam window appeared in %ds" % STEAM_DEADLINE, flush=True)
+        print(tail, flush=True)
+        shutdown(proc, mon, ser)
+        return 1
 
     result = {
         "passed": True,
+        "steam_window": steam_win,
         "booted_from_stick": True,
         "installed": True,
         "update_window_opened": True,
