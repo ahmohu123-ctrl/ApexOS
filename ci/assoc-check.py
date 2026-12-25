@@ -328,6 +328,19 @@ def main():
             time.sleep(2)
             mon.shot(shot)
 
+    # --- can this machine see its own windows at all? -----------------------
+    # Five programs reported "no window" in the long run, which is either five
+    # broken programs or one broken probe. These lines tell the two apart.
+    diag = {}
+    diag["xdotool"] = sh_run("command -v xdotool || echo MISSING", 20)
+    diag["xdg_open"] = sh_run("command -v xdg-open || echo MISSING", 20)
+    diag["all_windows"] = sh_run(XENV + "xdotool search --name . 2>/dev/null | wc -l", 30)
+    diag["active"] = sh_run(XENV + "xdotool getactivewindow getwindowname 2>&1 | head -2", 30)
+    diag["shell_win"] = sh_run(XENV + "xdotool search --class apex-shell 2>/dev/null | wc -l", 30)
+    diag["xauth"] = sh_run("ls -l /home/apex/.Xauthority /home/ahmed/.Xauthority 2>&1 | head -3", 20)
+    notes["diagnostics"] = diag
+    print("\ndiagnostics: %s" % json.dumps(diag, indent=2), flush=True)
+
     # --- what the system says the handlers are ------------------------------
     want = {
         "exe": ("application/x-ms-dos-executable", "apex-wine-run"),
@@ -378,7 +391,10 @@ def main():
             continue
         ser.write(XENV + "setsid xdg-open %s/%s >/tmp/apex-open-%s.log 2>&1 &\n" % (DOWN, name, name))
         ok = wait_window(classes, 90, "opening %s" % name)
-        record("opening %s opens the archive manager" % name, ok, "assoc-%s" % name.split(".")[-1])
+        applog = sh_run("tail -4 /tmp/apex-open-%s.log 2>/dev/null" % name, 20)
+        notes["open_%s_log" % name] = applog
+        record("opening %s opens the archive manager" % name, ok, "assoc-%s" % name.split(".")[-1],
+               applog.replace("\n", " ")[:120])
         ser.write("pkill -f file-roller\n")
         time.sleep(3)
 
