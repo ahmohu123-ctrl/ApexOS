@@ -376,7 +376,13 @@ def main():
     proof_first = section(first, "proof file")
     print("proof file on first boot: %s" % proof_first, flush=True)
 
-    inspect_image("first-boot")
+    try:
+        inspect_image("first-boot")
+    except Exception as exc:
+        # the disk dump is a diagnostic: it explains a failure, it must never
+        # create one, and it has taken this workflow down before
+        print("disk inspection skipped: %s" % exc, flush=True)
+        (WORK / "disk-first-boot.txt").write_text("inspection failed: %s\n" % exc)
 
     print("\n=== phase 3: reboot the installed disk ===", flush=True)
     proc, mon, ser = boot_installed("installed-second-boot")
@@ -387,7 +393,11 @@ def main():
     (WORK / "second-boot.log").write_text(second[-20000:])
     shutdown(proc, mon, ser)
 
-    inspect_image("second-boot")
+    try:
+        inspect_image("second-boot")
+    except Exception as exc:
+        print("disk inspection skipped: %s" % exc, flush=True)
+        (WORK / "disk-second-boot.txt").write_text("inspection failed: %s\n" % exc)
 
     proof_second = section(second, "proof file")
     pieces = section(second, "installed pieces")
