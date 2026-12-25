@@ -1,0 +1,69 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "name": "exe -> apex-wine-run",
+      "passed": true,
+      "detail": "apex-wine-run.desktop"
+    },
+    {
+      "name": "zip -> FileRoller",
+      "passed": true,
+      "detail": "org.gnome.FileRoller.desktop"
+    },
+    {
+      "name": "rar -> FileRoller",
+      "passed": true,
+      "detail": "org.gnome.FileRoller.desktop"
+    },
+    {
+      "name": "7z -> FileRoller",
+      "passed": true,
+      "detail": "org.gnome.FileRoller.desktop"
+    },
+    {
+      "name": "the file the defaults live in is readable",
+      "passed": true,
+      "detail": "[Default Applications]\r / application/x-ms-dos-executable=apex-wine-run.desktop"
+    },
+    {
+      "name": "opening arc7z.7z opens the archive manager",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "name": "opening arczip.zip opens the archive manager",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "name": "opening arcar.rar opens the archive manager",
+      "passed": true,
+      "detail": "(file-roller:2231): GLib-CRITICAL **: 16:25:33.542: g_strchomp: assertion 'string != NULL' failed\r \r (file-roller:2231):"
+    },
+    {
+      "name": "opening a .exe lands in Wine",
+      "passed": false,
+      "detail": ""
+    }
+  ],
+  "notes": {
+    "diagnostics": {
+      "xdotool": "/usr/bin/xdotool",
+      "xdg_open": "/usr/bin/xdg-open",
+      "all_windows": "7",
+      "active": "",
+      "shell_win": "0",
+      "xauth": "ls: cannot access '/home/ahmed/.Xauthority': No such file or directory\r\n-rw------- 1 apex apex 49 Dec 25 16:20 /home/apex/.Xauthority"
+    },
+    "handlers": {
+      "exe": "apex-wine-run.desktop",
+      "zip": "org.gnome.FileRoller.desktop",
+      "rar": "org.gnome.FileRoller.desktop",
+      "7z": "org.gnome.FileRoller.desktop"
+    },
+    "open_arc7z.7z_log": "",
+    "open_arczip.zip_log": "",
+    "open_arcar.rar_log": "(file-roller:2231): GLib-CRITICAL **: 16:25:33.542: g_strchomp: assertion 'string != NULL' failed\r\n\r\n(file-roller:2231): GLib-CRITICAL **: 16:25:33.542: g_strchomp: assertion 'string != NULL' failed"
+  }
+}

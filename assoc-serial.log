@@ -1,0 +1,1074 @@
+
+Debian GNU/Linux 12 apex ttyS0
+
+apex login: apex (automatic login)
+
+Linux apex 6.1.0-59-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.195-1 (2026-12-16) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hapex@apex:~$ APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-25T16:20:57Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+ok   /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+overlay         1.5G   22M  1.5G   2% /
+--- boots seen ---
+2026-12-25T16:20:57Z boot on 6.1.0-59-amd64 apex
+Fri Dec 25 04:20:58 PM UTC 2026
+--- display ---
+Screen 0: minimum 320 x 200, current 1344 x 756, maximum 8192 x 8192
+Virtual-1 connected primary 1344x756+0+0 (normal left inverted right x axis y axis) 341mm x 192mm
+   1344x756      75.00*+
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            2971         285        2464          21         385        2686
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        3043252 kB
+MemFree:         2524000 kB
+MemAvailable:    2751492 kB
+Buffers:            2448 kB
+Cached:           372480 kB
+SReclaimable:      20332 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+1081 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+1160 xfce4-session
+1250 xfwm4
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+polkit.service
+serial-getty@ttyS0.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1000.service
+wpa_supplicant.service
+--- wallpaper ---
+total 513
+-rw-r--r-- 1 root root 115364 Dec 25 14:35 apex-default.jpg
+-rw-r--r-- 1 root root 409507 Dec 25 14:35 apex-wallpaper.png
+Failed to init libxfconf: Error spawning command line “dbus-launch --autolaunch=901c456704d0490ebf164bd2724a71f5 --binary-syntax --close-stderr”: Child process exited with code 1.
+--- windows ---
+--- welcome ---
+-rwxr-xr-x 1 root root 28407 Dec 25 14:35 /usr/local/bin/apex-oobe
+welcome: will run on this login
+--- shell ---
+-rwxr-xr-x 1 root root  2035 Dec 25 14:35 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 36018 Dec 25 14:35 /usr/local/bin/apex-shell
+--- session trace ---
+tail: cannot open '/tmp/apex-session.log' for reading: No such file or directory
+no session trace
+--- /tmp apex logs ---
+ls: cannot access '/tmp/apex-*.log': No such file or directory
+--- shell log ---
+tail: cannot open '/tmp/apex-shell.log' for reading: No such file or directory
+no shell log
+--- picom log ---
+tail: cannot open '/tmp/apex-picom.log' for reading: No such file or directory
+no picom log
+--- top rss (KiB) ---
+73316 xfce4-session
+72280 Xorg
+28284 unattended-upgr
+22476 xfwm4
+21892 NetworkManager
+12208 systemd
+10564 systemd
+ 9580 pulseaudio
+ 9288 systemd-journal
+ 8152 xfconfd
+ 8080 systemd-logind
+ 7752 lightdm
+ 7740 polkitd
+ 7088 lightdm
+ 6068 wpa_supplicant
+APEX-REPORT-END
+cat > /tmp/apex-open.py <<'PYEOF'
+[?2004lNone)
+PYEOF
+[?2004h> import sys
+[?2004l[?2004h> from gi.repository import Gio
+[?2004l[?2004h> Gio.AppInfo.launch_default_for_uri('file://' + sys.argv[1], None)
+[?2004l[?2004h> PYEOF
+[?2004l[?2004hapex@apex:~$ echo APEXOUT688364-BEGIN; command -v xdotool || echo MISSING; echo APEXOUT688364-END
+[?2004lAPEXOUT688364-BEGIN
+/usr/bin/xdotool
+APEXOUT688364-END
+[?2004hapex@apex:~$ echo APEXOUT689364-BEGIN; command -v xdg-open || echo MISSING; echo APEXOUT689364-END
+[?2004lAPEXOUT689364-BEGIN
+/usr/bin/xdg-open
+APEXOUT689364-END
+[?2004hapex@apex:~$ echo APEXOUT690365-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; xdotool search --name . 2>/dev/null | wc -l; echo APEXOUT690365-END
+[?2004lAPEXOUT690365-BEGIN
+7
+APEXOUT690365-END
+[?2004hapex@apex:~$ echo APEXOUT691365-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; xdotool getactivewindow getwindowname 2>&1 | head -2; echo APEXOUT691365-END
+[?2004lAPEXOUT691365-BEGIN
+XGetWindowProperty[_NET_ACTIVE_WINDOW] failed (code=1)
+xdo_get_active_window reported an error
+APEXOUT691365-END
+echo APEXOUT692366-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; xdotool search -[?2004hapex@apex:~$ echo APEXOUT692366-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; xdotool search --class apex-shell 2>/dev/null | wc -l; echo APEXOUT692366-END
+[?2004lAPEXOUT692366-BEGIN
+0
+APEXOUT692366-END
+[?2004hapex@apex:~$ echo APEXOUT694368-BEGIN; ls -l /home/apex/.Xauthority /home/ahmed/.Xauthority 2>&1 | head -3; echo APEXOUT694368-END
+[?2004lAPEXOUT694368-BEGIN
+ls: cannot access '/home/ahmed/.Xauthority': No such file or directory
+-rw------- 1 apex apex 49 Dec 25 16:20 /home/apex/.Xauthority
+APEXOUT694368-END
+echo APEXOUT695369-BEGIN; xdg-mime query default application/x-ms-dos-executable; echo APEXOUT695369-[?2004hapex@apex:~$ echo APEXOUT695369-BEGIN; xdg-mime query default application/x-ms-dos-executable; echo APEXOUT695369-END
+[?2004lAPEXOUT695369-BEGIN
+apex-wine-run.desktop
+APEXOUT695369-END
+[?2004hapex@apex:~$ echo APEXOUT696370-BEGIN; xdg-mime query default application/zip; echo APEXOUT696370-END
+[?2004lAPEXOUT696370-BEGIN
+org.gnome.FileRoller.desktop
+APEXOUT696370-END
+[?2004hapex@apex:~$ echo APEXOUT697372-BEGIN; xdg-mime query default application/vnd.rar; echo APEXOUT697372-END
+[?2004lAPEXOUT697372-BEGIN
+org.gnome.FileRoller.desktop
+APEXOUT697372-END
+[?2004hapex@apex:~$ echo APEXOUT698372-BEGIN; xdg-mime query default application/x-7z-compressed; echo APEXOUT698372-END
+[?2004lAPEXOUT698372-BEGIN
+org.gnome.FileRoller.desktop
+APEXOUT698372-END
+[?2004hapex@apex:~$ echo APEXOUT699373-BEGIN; head -3 /etc/xdg/mimeapps.list; echo APEXOUT699373-END
+[?2004lAPEXOUT699373-BEGIN
+[Default Applications]
+application/x-ms-dos-executable=apex-wine-run.desktop
+application/x-msdownload=apex-wine-run.desktop
+APEXOUT699373-END
+[?2004hapex@apex:~$ echo APEXOUT700375-BEGIN; head -2 /etc/xdg/mimeapps.list; echo APEXOUT700375-END
+[?2004lAPEXOUT700375-BEGIN
+[Default Applications]
+application/x-ms-dos-executable=apex-wine-run.desktop
+APEXOUT700375-END
+[?2004hapex@apex:~$ mkdir -p /home/apex/Downloads
+[?2004l[?2004hapex@apex:~$ cd /tmp && rm -rf assoc && mkdir assoc && cd assoc && printf 'one\n' > one.txt && printf 'two\n' > two.txt && 7z a -y /home/apex/Downloads/arc7z.7z one.txt two.txt >/dev/null && 7z a -y -tzip /home/apex/Downloads/arczip.zip one.txt two.txt >/dev/null; echo APEX-MADE-$?
+[?2004lAPEX-MADE-0
+[?2004hapex@apex:/tmp/assoc$ python3 -c "import urllib.request;urllib.request.urlretrieve('http://10.0.2.2:8099/arcar.rar','/home/apex/Downloads/arcar.rar')"; echo APEX-RAR-$?
+[?2004lAPEX-RAR-0
+[?2004hapex@apex:/tmp/assoc$ export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; setsid python3 /tmp/apex-open.py '/home/apex/Downloads/arc7z.7z' >/tmp/apex-open-arc7z.7z.log 2>&1 &
+[?2004lnull; done; echo APEXOUT724730-END
+[1] 1772
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT724730-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT724730-END
+[?2004lAPEXOUT724730-BEGIN
+xfce4-session
+[1]+  Done                    setsid python3 /tmp/apex-open.py '/home/apex/Downloads/arc7z.7z' > /tmp/apex-open-arc7z.7z.log 2>&1
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+apex-shell
+xfdesktop
+Desktop
+APEXOUT724730-END
+echo APEXOU[?2004hapex@apex:/tmp/assoc$ echo APEXOUT733730-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT733730-END
+[?2004lAPEXOUT733730-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+apex-shell
+xfdesktop
+file-roller
+Desktop
+APEXOUT733730-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT742734-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT742734-END
+[?2004lAPEXOUT742734-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+file-roller
+Desktop
+apex-shell
+apex-shell
+APEXOUT742734-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT751735-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT751735-END
+[?2004lAPEXOUT751735-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arc7z.7z 
+apex-shell
+APEXOUT751735-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT760736-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT760736-END
+[?2004lAPEXOUT760736-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arc7z.7z 
+apex-shell
+APEXOUT760736-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT769737-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT769737-END
+[?2004lAPEXOUT769737-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arc7z.7z 
+apex-shell
+APEXOUT769737-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT778738-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT778738-END
+[?2004lAPEXOUT778738-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arc7z.7z 
+apex-shell
+APEXOUT778738-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT787739-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT787739-END
+[?2004lAPEXOUT787739-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arc7z.7z 
+apex-shell
+APEXOUT787739-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT796740-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT796740-END
+[?2004lAPEXOUT796740-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arc7z.7z 
+apex-shell
+APEXOUT796740-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT805741-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT805741-END
+[?2004lAPEXOUT805741-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arc7z.7z 
+apex-shell
+APEXOUT805741-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT814742-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT814742-END
+[?2004lAPEXOUT814742-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arc7z.7z 
+apex-shell
+APEXOUT814742-END
+echo APEXOUT815743-BEGIN; tail -4 /tmp/apex-open-arc7z.7z.log 2>/dev/null; echo APEXOUT815743-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT815743-BEGIN; tail -4 /tmp/apex-open-arc7z.7z.log 2>/dev/null; echo APEXOUT815743-END
+[?2004lAPEXOUT815743-BEGIN
+
+(file-roller:1791): dbind-WARNING **: 16:22:08.200: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+APEXOUT815743-END
+pkill -f file-roller
+[?2004hapex@apex:/tmp/assoc$ pkill -f file-roller
+[?2004lopen.py '/home/apex/Downloads/arczip.zip' >/tmp/apex-open-arczip.zip.log 2>&1 &
+echo APEXOUT821969-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT821969-END
+[?2004hapex@apex:/tmp/assoc$ export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; setsid python3 /tmp/apex-open.py '/home/apex/Downloads/arczip.zip' >/tmp/apex-open-arczip.zip.log 2>&1 &
+[?2004l[1] 2014
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT821969-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT821969-END
+[?2004lecho APEXOUT831971-BEGIN; export DISPLAY=APEXOUT821969-BEGIN
+:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT831971-END
+xfce4-session
+[1]+  Done                    setsid python3 /tmp/apex-open.py '/home/apex/Downloads/arczip.zip' > /tmp/apex-open-arczip.zip.log 2>&1
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+file-roller
+Desktop
+apex-shell
+apex-shell
+APEXOUT821969-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT831971-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT831971-END
+[?2004lecho APEXOUT840973-BEGIN; export DISPLAY=:0 XAUTHOAPEXOUT831971-BEGIN
+RITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT840973-END
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT831971-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT840973-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT840973-END
+[?2004lXOUT849975-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/APEXOUT840973-BEGIN
+dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT849975-END
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT840973-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT849975-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT849975-END
+[?2004lAPEXOUT849975-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT849975-END
+echo APEXOUT859977-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT859977-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT859977-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT859977-END
+[?2004lAPEXOUT859977-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT859977-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT869978-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT869978-END
+[?2004lAPEXOUT869978-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT869978-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT878980-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT878980-END
+[?2004lAPEXOUT878980-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT878980-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT887981-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT887981-END
+[?2004lAPEXOUT887981-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT887981-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT896982-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT896982-END
+[?2004lAPEXOUT896982-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT896982-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT905983-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT905983-END
+[?2004lAPEXOUT905983-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT905983-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT914984-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT914984-END
+[?2004lAPEXOUT914984-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Archive Manager
+Desktop
+apex-shell
+arczip.zip 
+apex-shell
+APEXOUT914984-END
+echo APEXOUT915985-BEGIN; tail -4 /tmp/apex-open-arczip.zip.log 2>/dev/null; echo APEXOUT915985-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT915985-BEGIN; tail -4 /tmp/apex-open-arczip.zip.log 2>/dev/null; echo APEXOUT915985-END
+[?2004lAPEXOUT915985-BEGIN
+
+(file-roller:2020): dbind-WARNING **: 16:23:44.715: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+APEXOUT915985-END
+pkill -f file-roller
+[?2004hapex@apex:/tmp/assoc$ pkill -f file-roller
+[?2004lxport DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT922140-END
+[?2004hapex@apex:/tmp/assoc$ export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; setsid python3 /tmp/apex-open.py '/home/apex/Downloads/arcar.rar' >/tmp/apex-open-arcar.rar.log 2>&1 &
+[?2004l[1] 2225
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT922140-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT922140-END
+[?2004lAPEXOUT922140-BEGIN
+xfce4-session
+[1]+  Done                    setsid python3 /tmp/apex-open.py '/home/apex/Downloads/arcar.rar' > /tmp/apex-open-arcar.rar.log 2>&1
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Desktop
+apex-shell
+apex-shell
+APEXOUT922140-END
+echo APE[?2004hapex@apex:/tmp/assoc$ echo APEXOUT932143-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT932143-END
+[?2004lAPEXOUT932143-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+arcar.rar [read only]
+Desktop
+apex-shell
+apex-shell
+APEXOUT932143-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT942145-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT942145-END
+[?2004lAPEXOUT942145-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Archive Manager
+Desktop
+apex-shell
+arcar.rar [read only]
+apex-shell
+APEXOUT942145-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT943147-BEGIN; tail -4 /tmp/apex-open-arcar.rar.log 2>/dev/null; echo APEXOUT943147-END
+[?2004lAPEXOUT943147-BEGIN
+
+(file-roller:2231): GLib-CRITICAL **: 16:25:33.542: g_strchomp: assertion 'string != NULL' failed
+
+(file-roller:2231): GLib-CRITICAL **: 16:25:33.542: g_strchomp: assertion 'string != NULL' failed
+APEXOUT943147-END
+[?2004hapex@apex:/tmp/assoc$ pkill -f file-roller
+[?2004l[?2004hapex@apex:/tmp/assoc$ python3 -c "import urllib.request;urllib.request.urlretrieve('https://www.7-zip.org/a/7z2408-x64.exe','/home/apex/Downloads/7z-installer.exe')"; echo APEX-EXE-$?
+[?2004lAPEX-EXE-0
+[?2004hapex@apex:/tmp/assoc$ export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; setsid python3 /tmp/apex-open.py '/home/apex/Downloads/7z-installer.exe' >/tmp/apex-open-7z-installer.exe.log 2>&1 &
+[?2004l[1] 2295
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT954304-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT954304-END
+[?2004lAPEXOUT954304-BEGIN
+xfce4-session
+[1]+  Done                    setsid python3 /tmp/apex-open.py '/home/apex/Downloads/7z-installer.exe' > /tmp/apex-open-7z-installer.exe.log 2>&1
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Desktop
+apex-shell
+apex-shell
+APEXOUT954304-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT964307-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT964307-END
+[?2004lAPEXOUT964307-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT964307-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT973310-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT973310-END
+[?2004lAPEXOUT973310-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT973310-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT982313-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT982313-END
+[?2004lAPEXOUT982313-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT982313-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT991315-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT991315-END
+[?2004lAPEXOUT991315-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT991315-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT317-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT317-END
+[?2004lAPEXOUT317-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT317-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT9319-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT9319-END [A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[KD
+[?2004lAPEXOUT9319-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT9319-END
+echo APEXOUT1832[?2004hapex@apex:/tmp/assoc$ echo APEXOUT18320-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT18320-END
+[?2004lAPEXOUT18320-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT18320-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT28323-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT28323-END
+[?2004lAPEXOUT28323-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT28323-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT37325-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT37325-END
+[?2004lAPEXOUT37325-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT37325-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT46328-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT46328-END
+[?2004lAPEXOUT46328-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT46328-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT55331-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT55331-END
+[?2004lAPEXOUT55331-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT55331-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT64334-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT64334-END
+[?2004lAPEXOUT64334-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT64334-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT73338-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT73338-END
+[?2004lAPEXOUT73338-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT73338-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT82340-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT82340-END
+[?2004lAPEXOUT82340-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT82340-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT91343-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT91343-END
+[?2004lAPEXOUT91343-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT91343-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT100345-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT100345-END
+[?2004lAPEXOUT100345-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT100345-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT109347-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT109347-END
+[?2004lAPEXOUT109347-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT109347-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT118349-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT118349-END
+[?2004lAPEXOUT118349-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT118349-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT127350-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT127350-END
+[?2004lAPEXOUT127350-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT127350-END
+[?2004hapex@apex:/tmp/assoc$ echo APEXOUT136352-BEGIN; export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority XDG_CURRENT_DESKTOP=XFCE; for w in $(xdotool search --name . 2>/dev/null); do xdotool getwindowname $w 2>/dev/null; done; echo APEXOUT136352-END
+[?2004lAPEXOUT136352-BEGIN
+xfce4-session
+xfwm4
+xfsettingsd
+Xfwm4
+Thunar
+xfdesktop
+picom
+apex-shell
+xfdesktop
+Default IME
+Default IME
+Default IME
+rundll32
+Desktop
+apex-shell
+Wine
+apex-shell
+APEXOUT136352-END
+[?2004hapex@apex:/tmp/assoc$ sync; sync
+[?2004l[?2004hapex@apex:/tmp/assoc$ [?2004l[?2004h[?2004l
+[  591.162629] (sd-umount)[2803]: Failed to unmount /run/live/medium: Device or resource busy
+[  591.181421] systemd-shutdown[1]: Could not detach loopback /dev/loop0: Device or resource busy
+[  591.192424] systemd-shutdown[1]: Failed to finalize file systems, loop devices, i
