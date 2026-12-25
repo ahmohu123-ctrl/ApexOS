@@ -69,6 +69,7 @@ def make_wallpaper(out, mark_path):
 
 
 BAR_W, BAR_H, FRAMES = 420, 3, 20
+RING_BOX, RING_R, RING_THICK, RING_FRAMES = 400, 176, 6, 36
 
 
 def make_plymouth(pdir, mark_path):
@@ -88,7 +89,76 @@ def make_plymouth(pdir, mark_path):
         d = ImageDraw.Draw(bar)
         d.rounded_rectangle([0, 0, filled - 1, BAR_H - 1], radius=BAR_H // 2, fill=GREEN + (235,))
         bar.save(os.path.join(pdir, "bar_%02d.png" % i))
-    print("plymouth: ok, %d frames" % FRAMES)
+
+    # the ring that turns around the mark: one image per step, so the splash
+    # only ever swaps a picture and never draws anything at runtime
+    c = RING_BOX // 2
+    box = [c - RING_R, c - RING_R, c + RING_R, c + RING_R]
+    for i in range(RING_FRAMES):
+        img = Image.new("RGBA", (RING_BOX, RING_BOX), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        start = i * 360.0 / RING_FRAMES - 90.0
+        d.arc(box, start=start, end=start + 100.0, fill=GREEN + (255,), width=RING_THICK)
+        img.save(os.path.join(pdir, "ring_%02d.png" % i))
+    track_ring = Image.new("RGBA", (RING_BOX, RING_BOX), (0, 0, 0, 0))
+    dt = ImageDraw.Draw(track_ring)
+    dt.arc(box, start=0, end=359.9, fill=(255, 255, 255, 28), width=RING_THICK)
+    track_ring.save(os.path.join(pdir, "ring_track.png"))
+
+    # the script that turns it: no loops, no arithmetic tricks, just a step
+    # counter and one line per frame, because the splash interpreter is tiny
+    lines = []
+    for i in range(RING_FRAMES):
+        lines.append('  ring_%02d = Image("ring_%02d.png");' % (i, i))
+    switch = []
+    for i in range(RING_FRAMES):
+        head = "  if" if i == 0 else "  else if"
+        switch.append("%s (step == %d) { ring_sprite.SetImage(ring_%02d); }" % (head, i, i))
+    script = """# APEX boot splash: the mark with a ring turning around it, then the desktop.
+# Every frame is a file and the swap is one SetImage, so nothing is drawn at
+# runtime and nothing can stall the splash.
+
+bg = Image("bg.png");
+logo = Image("logo.png");
+track = Image("ring_track.png");
+""" + "\n".join(lines) + """
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
+bg_sprite = Sprite(bg, -10000);
+
+logo_x = screen_w / 2 - logo.GetWidth() / 2;
+logo_y = screen_h / 2 - logo.GetHeight() / 2 - 10;
+logo_sprite = Sprite(logo);
+logo_sprite.SetX(logo_x);
+logo_sprite.SetY(logo_y);
+
+track_sprite = Sprite(track);
+track_sprite.SetX(logo_x + logo.GetWidth() / 2 - track.GetWidth() / 2);
+track_sprite.SetY(logo_y + logo.GetHeight() / 2 - track.GetHeight() / 2);
+
+ring_sprite = Sprite(ring_00);
+ring_sprite.SetX(logo_x + logo.GetWidth() / 2 - ring_00.GetWidth() / 2);
+ring_sprite.SetY(logo_y + logo.GetHeight() / 2 - ring_00.GetHeight() / 2);
+
+ticks = 0;
+step = 0;
+
+refresh = fun () {
+  ticks = ticks + 1;
+  if (ticks > 1) {
+    ticks = 0;
+    step = step + 1;
+    if (step > %d) { step = 0; }
+%s
+  }
+};
+
+Plymouth.SetRefreshFunction(refresh);
+""" % (RING_FRAMES - 1, "\n".join(switch))
+    open(os.path.join(pdir, "apex.script"), "w").write(script)
+    print("plymouth: ok, %d frames, %d ring steps" % (FRAMES, RING_FRAMES))
 
 
 
