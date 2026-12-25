@@ -836,8 +836,11 @@ if bash "$ROOT/ci/make-apex-deb.sh" "$INC" "$INC/opt/apex/repo"; then
   )
   mkdir -p "$INC/etc/apt/sources.list.d"
   cat > "$INC/etc/apt/sources.list.d/apex.list" <<'APEXREPO'
-# ApexOS's own pieces, so an installed system can update them like anything else
+# ApexOS's own pieces, so an installed system can update them like anything
+# else: the local copy is what the image ships, the remote feed is what lets a
+# fix reach a machine that is already installed.
 deb [trusted=yes] file:/opt/apex/repo ./
+deb [trusted=yes] https://raw.githubusercontent.com/ahmohu123-ctrl/ApexOS/apt-feed ./
 APEXREPO
 else
   say "the apex package could not be built; the image still carries the files"
