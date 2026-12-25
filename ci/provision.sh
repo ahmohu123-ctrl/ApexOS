@@ -524,6 +524,98 @@ XKBOPTIONS="grp:alt_shift_toggle"
 BACKSPACE="guess"
 EOF
 
+# --- a downloaded .exe runs with Wine, with no setup ----------------------
+# He downloads a game and double-clicks it: that has to work. The handler below
+# is registered as the default for Windows executables, so the file manager,
+# the browser's "open" and xdg-open all land in the same place.
+say "wiring .exe files to Wine"
+cat > "$INC/usr/local/bin/apex-wine-run" <<'WINERUN'
+#!/bin/sh
+# Run a Windows program with Wine. This is what a double-click on an .exe does,
+# for a single-file game and for an installer alike: an installer is just a
+# program that writes its files and exits.
+FILE="$1"
+LOG=/tmp/apex-wine-run.log
+[ -n "$FILE" ] || { echo "no file given" >&2; exit 2; }
+[ -e "$FILE" ] || { echo "no such file: $FILE" >&2; exit 2; }
+export WINEDEBUG="${WINEDEBUG:--all}"
+if ! command -v wine >/dev/null 2>&1; then
+  {
+    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') wine is missing, opening the Games card"
+  } >> "$LOG"
+  DISPLAY=:0 setsid /usr/local/bin/apex-update >/dev/null 2>&1 &
+  exit 0
+fi
+{
+  echo "=== $(date -u '+%Y-%m-%dT%H:%M:%SZ') $FILE"
+} >> "$LOG"
+exec wine "$FILE" >> "$LOG" 2>&1
+WINERUN
+chmod 0755 "$INC/usr/local/bin/apex-wine-run"
+
+cat > "$INC/usr/share/applications/apex-wine-run.desktop" <<'WINEDESK'
+[Desktop Entry]
+Type=Application
+Name=Windows program
+Comment=Run a Windows program with Wine
+Exec=/usr/local/bin/apex-wine-run %f
+Icon=wine
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;
+Categories=System;
+WINEDESK
+chmod 0644 "$INC/usr/share/applications/apex-wine-run.desktop"
+
+# the default handler, system-wide, so a new account inherits it
+mkdir -p "$INC/etc/xdg"
+if [ -f "$INC/etc/xdg/mimeapps.list" ]; then
+  grep -q 'x-ms-dos-executable' "$INC/etc/xdg/mimeapps.list" || cat >> "$INC/etc/xdg/mimeapps.list" <<'MIME'
+[Default Applications]
+application/x-ms-dos-executable=apex-wine-run.desktop
+application/x-msdownload=apex-wine-run.desktop
+application/vnd.microsoft.portable-executable=apex-wine-run.desktop
+MIME
+else
+  cat > "$INC/etc/xdg/mimeapps.list" <<'MIME'
+[Default Applications]
+application/x-ms-dos-executable=apex-wine-run.desktop
+application/x-msdownload=apex-wine-run.desktop
+application/vnd.microsoft.portable-executable=apex-wine-run.desktop
+MIME
+fi
+
+# --- the APEX package: what makes an installed system updatable -----------
+# The scripts above are installed twice on purpose: once as plain files, so the
+# live medium works even if packaging fails, and once inside apex-desktop, so
+# an installed machine owns them as a package and the update window can upgrade
+# them. The local repo below is what the image ships; the remote feed line is
+# added when it exists.
+say "building the apex-desktop package"
+mkdir -p "$INC/opt/apex/repo"
+if bash "$ROOT/ci/make-apex-deb.sh" "$INC" "$INC/opt/apex/repo"; then
+  ( cd "$INC/opt/apex/repo"
+    : > Packages
+    for d in apex-desktop_*.deb; do
+      [ -e "$d" ] || continue
+      dpkg-deb --field "$d" > /tmp/ctl.$$ 2>/dev/null || continue
+      echo "Filename: $d"
+      echo "Size: $(stat -c%s "$d")"
+      echo "SHA256: $(sha256sum "$d" | cut -d' ' -f1)"
+      cat /tmp/ctl.$$
+      echo
+    done >> Packages
+    rm -f /tmp/ctl.$$
+  )
+  mkdir -p "$INC/etc/apt/sources.list.d"
+  cat > "$INC/etc/apt/sources.list.d/apex.list" <<'APEXREPO'
+# ApexOS's own pieces, so an installed system can update them like anything else
+deb [trusted=yes] file:/opt/apex/repo ./
+APEXREPO
+else
+  say "the apex package could not be built; the image still carries the files"
+fi
+
 # --- the report the build reads back from the running system ---
 say "installing the report tool"
 cat > "$INC/usr/local/bin/apex-report.sh" <<'EOF'
