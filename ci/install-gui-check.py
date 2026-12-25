@@ -278,9 +278,16 @@ def main():
     mon, ser = connect(proc)
     if mon is None or ser is None:
         return 1
-    time.sleep(4)
-    mon.key("ret")
-    time.sleep(6)
+    # the menu waits for a person, so press ENTER until the kernel is actually
+    # running: a single early press lands before the menu is even on screen
+    began = time.time()
+    while time.time() - began < 90:
+        mon.key("ret")
+        time.sleep(4)
+        ser.pump()
+        if "Linux version" in ser.text or "live-boot" in ser.text:
+            print("the kernel is running after %ds" % int(time.time() - began), flush=True)
+            break
     if not ser.wait_for("APEX-REPORT-END", BOOT_DEADLINE):
         print("the live system never came up", flush=True)
         print(ser.text[-1500:], flush=True)
