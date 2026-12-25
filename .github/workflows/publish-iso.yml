@@ -15,6 +15,11 @@ on:
         description: 'Release tag, for example v1.0-build-64'
         required: true
         type: string
+  # a committed request file publishes without anyone clicking a button: the
+  # workflow reads the build run id and the tag out of it
+  push:
+    paths:
+      - 'publish/request.json'
 
 permissions:
   actions: read
@@ -27,26 +32,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the request
+        id: req
+        run: |
+          RUN_ID="${{ steps.req.outputs.run_id }}"
+          TAG="${{ steps.req.outputs.tag }}"
+          if [ -z "$RUN_ID" ] && [ -f publish/request.json ]; then
+            RUN_ID=$(python3 -c "import json;print(json.load(open('publish/request.json'))['run_id'])")
+            TAG=$(python3 -c "import json;print(json.load(open('publish/request.json'))['tag'])")
+          fi
+          echo "publishing run $RUN_ID as $TAG"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
       - name: Fetch the ISO from that run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "${{ inputs.run_id }}" -n apexos-iso -D /tmp/iso
+          gh run download "${{ steps.req.outputs.run_id }}" -n apexos-iso -D /tmp/iso
           ls -lh /tmp/iso
           ISO=$(ls /tmp/iso/*.iso | head -1)
-          cp "$ISO" "/tmp/ApexOS-${{ inputs.tag }}.iso"
+          cp "$ISO" "/tmp/ApexOS-${{ steps.req.outputs.tag }}.iso"
 
       - name: Check the ISO against the hash that run published
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "${{ inputs.run_id }}" -n boot-proof -D /tmp/proof || true
+          gh run download "${{ steps.req.outputs.run_id }}" -n boot-proof -D /tmp/proof || true
           cd /tmp
           if [ -f /tmp/proof/iso.sha256 ]; then
             echo "hash from the build run:"
             cat /tmp/proof/iso.sha256
           fi
-          sha256sum "ApexOS-${{ inputs.tag }}.iso" | tee /tmp/ApexOS.iso.sha256
+          sha256sum "ApexOS-${{ steps.req.outputs.tag }}.iso" | tee /tmp/ApexOS.iso.sha256
           EXPECTED=$(awk '{print $1}' /tmp/proof/iso.sha256 2>/dev/null || true)
           GOT=$(awk '{print $1}' /tmp/ApexOS.iso.sha256)
           if [ -n "$EXPECTED" ] && [ "$EXPECTED" != "$GOT" ]; then
@@ -60,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           SHA=$(awk '{print $1}' /tmp/ApexOS.iso.sha256)
-          SIZE=$(du -h "/tmp/ApexOS-${{ inputs.tag }}.iso" | cut -f1)
+          SIZE=$(du -h "/tmp/ApexOS-${{ steps.req.outputs.tag }}.iso" | cut -f1)
           cat > /tmp/notes.md <<'NOTES'
           ApexOS 1.0.1, built from the APEX image.
 
@@ -84,14 +102,14 @@ jobs:
 
           **sha256**
           echo '```' >> /tmp/notes.md
-          echo "$SHA  ApexOS-${{ inputs.tag }}.iso" >> /tmp/notes.md
+          echo "$SHA  ApexOS-${{ steps.req.outputs.tag }}.iso" >> /tmp/notes.md
           echo '```' >> /tmp/notes.md
           echo "" >> /tmp/notes.md
           echo "Size: $SIZE" >> /tmp/notes.md
-          gh release create "${{ inputs.tag }}" \
-            "/tmp/ApexOS-${{ inputs.tag }}.iso" \
+          gh release create "${{ steps.req.outputs.tag }}" \
+            "/tmp/ApexOS-${{ steps.req.outputs.tag }}.iso" \
             docs/quick-start-ar.md \
-            --title "ApexOS ${{ inputs.tag }}" \
+            --title "ApexOS ${{ steps.req.outputs.tag }}" \
             --notes-file /tmp/notes.md
-          gh release view "${{ inputs.tag }}" --json url,assets \
+          gh release view "${{ steps.req.outputs.tag }}" --json url,assets \
             --jq '{url: .url, assets: [.assets[] | {name, size, url: .url}]}'
