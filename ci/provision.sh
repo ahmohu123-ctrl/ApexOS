@@ -382,6 +382,9 @@ EOF
 # --- the update window: the same commands the system runs by itself ---
 install -m 0755 "$ROOT/ci/apex-update.py" "$INC/usr/local/bin/apex-update"
 install -m 0755 "$ROOT/ci/apex-update-run.sh" "$INC/usr/local/bin/apex-update-run"
+# --- games: Steam and Wine arrive from the update window, not from a new ISO --
+install -m 0755 "$ROOT/ci/apex-games-install.sh" "$INC/usr/local/bin/apex-games-install"
+install -m 0755 "$ROOT/ci/apex-wine.py" "$INC/usr/local/bin/apex-wine"
 install -m 0755 "$ROOT/ci/apex-autologin.sh" "$INC/usr/local/bin/apex-autologin"
 
 # --- the welcome on the first boot of an installed system -------------------
@@ -465,7 +468,7 @@ EOF
 # a live session may run the installer without a password; the installed
 # system gets its own account and its own password
 cat > "$INC/etc/sudoers.d/10-apex-live" <<'EOF'
-%sudo ALL=(ALL) NOPASSWD: /usr/local/bin/apex-install-to-disk, /usr/sbin/apex-install-to-disk, /usr/local/bin/apex-update-run, /usr/local/bin/apex-autologin
+%sudo ALL=(ALL) NOPASSWD: /usr/local/bin/apex-install-to-disk, /usr/sbin/apex-install-to-disk, /usr/local/bin/apex-update-run, /usr/local/bin/apex-autologin, /usr/local/bin/apex-games-install
 EOF
 chmod 0440 "$INC/etc/sudoers.d/10-apex-live"
 
@@ -488,6 +491,8 @@ cat > "$XF/xfce4-keyboard-shortcuts.xml" <<'EOF'
       <property name="&lt;Super&gt;s" type="string" value="apex-settings"/>
       <property name="&lt;Super&gt;i" type="string" value="apex-install"/>
       <property name="&lt;Super&gt;Return" type="string" value="xfce4-terminal"/>
+      <property name="&lt;Super&gt;u" type="string" value="apex-update"/>
+      <property name="&lt;Super&gt;w" type="string" value="apex-wine"/>
     </property>
   </property>
 </channel>
