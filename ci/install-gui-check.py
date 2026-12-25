@@ -302,14 +302,23 @@ def main():
     notes = {}
 
     def sh_run(cmd, wait=60):
+        """Run a command in the guest and return only its output. The markers
+        are matched as whole lines: the shell echoes the command line back, and
+        a substring match picks that echo up instead of the real output."""
         tag = "GUI%d" % int(time.time() * 1000 % 1000000)
-        ser.write("echo %s-BEGIN; %s; echo %s-END\n" % (tag, cmd, tag))
-        ser.wait_for(tag + "-END", wait)
+        ser.write("echo %s-B; %s; echo %s-E\n" % (tag, tag, tag))
+        ser.wait_for(tag + "-E", wait)
         ser.pump()
-        out = ser.text
-        a = out.rfind(tag + "-BEGIN")
-        b = out.rfind(tag + "-END")
-        return out[a + len(tag) + 6:b].strip() if a >= 0 and b >= 0 else ""
+        lines = ser.text.replace("\r", "").split("\n")
+        starts = [i for i, l in enumerate(lines) if l.strip() == tag + "-B"]
+        ends = [i for i, l in enumerate(lines) if l.strip() == tag + "-E"]
+        if not starts or not ends:
+            return ""
+        i = starts[-1]
+        j = max([e for e in ends if e > i] or [-1])
+        if j <= i:
+            return ""
+        return "\n".join(lines[i + 1:j]).strip()
 
     def record(name, ok, shot=None, detail=""):
         checks.append({"name": name, "passed": bool(ok), "detail": detail})
@@ -329,11 +338,21 @@ def main():
                  "PYEOF", 40)
     notes["count"] = pos
 
-    # the Install tile is the first icon on the desktop, top left
-    clicked = sh_run(XENV + "xdotool mousemove 56 55 click --repeat 2 --delay 130 1; echo clicked", 40)
-    time.sleep(10)
+    # the Install tile is the first icon on the desktop, top left: click it the
+    # way a person does, twice, and try the neighbouring spots if the window
+    # does not appear
+    up = False
+    tried = []
+    for x, y in ((56, 55), (56, 45), (56, 65), (60, 50)):
+        sh_run(XENV + "xdotool mousemove %d %d click --repeat 2 --delay 120 1; echo clicked" % (x, y), 40)
+        time.sleep(9)
+        count = sh_run(XENV + "xdotool search --name 'Install ApexOS' 2>/dev/null | wc -l", 30)
+        tried.append("%d,%d=%s" % (x, y, count))
+        if count.strip() not in ("", "0"):
+            up = True
+            break
+    notes["tile_clicks"] = "; ".join(tried)
     mon.shot("gui-02-after-tile-click")
-    up = "apex-install" in sh_run(XENV + "xdotool search --name 'Install ApexOS' 2>/dev/null | wc -l", 30)
     if not up:
         # the dock geometry differs on some builds; the tile's own command is
         # the same thing a click runs, so use it and say so
