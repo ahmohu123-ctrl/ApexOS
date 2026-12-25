@@ -1,0 +1,86 @@
+name: games-check
+
+# The Games entry is not in the ISO: it arrives from the update window on a
+# machine that is already installed. This proves that path end to end, on one
+# machine: stick, install, boot online, Super+U, Enter, Games installed, Enter,
+# Steam on the screen.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run id of a build-iso run that produced the apexos-iso artifact'
+        required: false
+        type: string
+  push:
+    paths:
+      - 'ci/games-test.py'
+      - '.github/workflows/games-check.yml'
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  games:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve which build to test
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID="${{ inputs.run_id }}"
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list --workflow=build-iso --status=success --limit=1 \
+              --json databaseId --jq '.[0].databaseId')
+          fi
+          echo "testing build run $RUN_ID"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the ISO from that run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ steps.pick.outputs.run_id }}" -n apexos-iso -D /tmp/iso
+          ls -lh /tmp/iso
+
+      - name: Install QEMU and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils python3-pil
+
+      - name: Stick, install, boot online, update window, Games, Steam
+        run: |
+          ISO=$(ls /tmp/iso/*.iso | head -1)
+          python3 ci/games-test.py "$ISO"
+
+      - name: Publish the proof
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/out
+          cp -r games-proof /tmp/out/ 2>/dev/null || true
+          cp games-serial.log /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q .
+          git config user.email "apex@localhost"
+          git config user.name "ApexOS"
+          git checkout -q -b proof-games
+          git add -A
+          git commit -q -m "games proof for run ${{ steps.pick.outputs.run_id }}" || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" proof-games
+
+      - name: Upload the proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: games-proof
+          path: |
+            games-proof/
+            games-serial.log
+          retention-days: 14
