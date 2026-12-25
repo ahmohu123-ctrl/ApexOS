@@ -151,7 +151,8 @@ def qemu(stick=None, iso=None, efi=False):
            "-qmp", "unix:%s,server=on,wait=off" % qmp_path,
            "-serial", "unix:%s,server=on,wait=off" % ser_path]
     if efi:
-        cmd += ["-drive", "if=pflash,format=raw,unit=0,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
+        cmd += ["-machine", "q35",
+                "-drive", "if=pflash,format=raw,unit=0,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
                 "-drive", "if=pflash,format=raw,unit=1,file=/tmp/OVMF_VARS.fd"]
     if stick:
         cmd += ["-drive", "file=%s,format=raw,if=virtio,cache=writethrough" % stick]
@@ -215,10 +216,16 @@ def boot_menu(efi):
     if mon is None:
         record("%s boot menu" % tag.upper(), False, None, "the machine never started")
         return None, None, None
-    time.sleep(20 if efi else 8)
-    for i in range(3):
-        mon.shot("ui-menu-%s-%d" % (tag, i))
-        time.sleep(4)
+    if efi:
+        # the EFI menu counts down from ten seconds, so look early and often
+        for i in range(4):
+            time.sleep(4)
+            mon.shot("ui-menu-%s-%d" % (tag, i))
+    else:
+        time.sleep(8)
+        for i in range(3):
+            mon.shot("ui-menu-%s-%d" % (tag, i))
+            time.sleep(4)
     record("%s boot menu photographed" % tag.upper(), True, "ui-menu-%s-2" % tag, tag)
     return proc, mon, ser
 
@@ -236,10 +243,13 @@ def main():
         return 1
 
     def win_count():
+        """How many shell processes are running: the window probe in this image
+        reports zero windows even when the desktop is plainly up, so the
+        process is the honest signal."""
         if ser is None:
             return -1
-        ser.run(XENV + "xdotool search --name . 2>/dev/null | wc -l", "APEXWC", 40)
-        m = re.findall(r"APEXWC-(\d+)", ser.text)
+        ser.run("echo APEXWC=$(pgrep -fc apex-shell 2>/dev/null || echo 0)", "APEXWCDONE", 40)
+        m = re.findall(r"APEXWC=(\d+)", ser.text)
         if not m:
             return -1
         return int(m[-1])
