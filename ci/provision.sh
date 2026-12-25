@@ -153,6 +153,21 @@ cat > "$XF/xfdesktop.xml" <<'EOF'
         <property name="image-path" type="string" value="/usr/share/backgrounds/apex/apex-default.jpg"/>
         <property name="image-style" type="int" value="5"/>
         <property name="image-show" type="bool" value="true"/>
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/apex/apex-default.jpg"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="color-style" type="int" value="0"/>
+        </property>
+      </property>
+      <property name="monitorVirtual-1" type="empty">
+        <property name="image-path" type="string" value="/usr/share/backgrounds/apex/apex-default.jpg"/>
+        <property name="image-style" type="int" value="5"/>
+        <property name="image-show" type="bool" value="true"/>
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/apex/apex-default.jpg"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="color-style" type="int" value="0"/>
+        </property>
       </property>
     </property>
   </property>
@@ -287,12 +302,22 @@ sleep 1
 pgrep -x picom >/dev/null 2>&1 || setsid picom --config /etc/xdg/picom/picom.conf >/tmp/apex-picom.log 2>&1 &
 sleep 1
 
-for p in $(xfconf-query -c xfdesktop -p /backdrop/screen0 -l 2>/dev/null | grep 'image-path$'); do
-  xfconf-query -c xfdesktop -p "$p" -s "$WP" 2>/dev/null || true
-done
-for mon in monitor0 monitorVirtual-1 monitorVirtual0 monitorLVDS-1; do
+# the monitors this machine actually has, so the wallpaper lands on the right
+# property: xfdesktop reads last-image per monitor per workspace
+MONS=$(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $4}' | sed 's/[*+]$//' | tr '\n' ' ')
+[ -n "$MONS" ] || MONS="monitor0 monitorVirtual-1 monitorVirtual0 monitorLVDS-1"
+echo "monitors: $MONS"
+for mon in $MONS monitor0 monitorVirtual-1 monitorVirtual0 monitorLVDS-1; do
+  for ws in workspace0 workspace1 workspace2 workspace3; do
+    xfconf-query -c xfdesktop -p "/backdrop/screen0/$mon/$ws/last-image" -s "$WP" --create -t string 2>/dev/null || true
+    xfconf-query -c xfdesktop -p "/backdrop/screen0/$mon/$ws/image-style" -s 5 --create -t int 2>/dev/null || true
+  done
   xfconf-query -c xfdesktop -p "/backdrop/screen0/$mon/image-path" -s "$WP" --create -t string 2>/dev/null || true
   xfconf-query -c xfdesktop -p "/backdrop/screen0/$mon/image-style" -s 5 --create -t int 2>/dev/null || true
+  xfconf-query -c xfdesktop -p "/backdrop/screen0/$mon/image-show" -s true --create -t bool 2>/dev/null || true
+done
+for p in $(xfconf-query -c xfdesktop -p /backdrop/screen0 -l 2>/dev/null | grep -E 'image-path$|last-image$'); do
+  xfconf-query -c xfdesktop -p "$p" -s "$WP" 2>/dev/null || true
 done
 for k in show-home show-filesystem show-removable show-trash; do
   xfconf-query -c xfdesktop -p "/desktop-icons/$k" -s false --create -t bool 2>/dev/null || true
@@ -543,6 +568,9 @@ sleep 25
   pgrep -a -f 'xfwm4|xfdesktop|picom|apex-shell|xfce4-session|Xorg' || true
   echo "--- running services ---"
   systemctl list-units --type=service --state=running --no-pager --no-legend | awk '{print $1}'
+  echo "--- wallpaper ---"
+  ls -l /usr/share/backgrounds/apex/ 2>&1 | head -5
+  DISPLAY=:0 xfconf-query -c xfdesktop -p /backdrop -l -v 2>&1 | head -20
   echo "--- windows ---"
   DISPLAY=:0 xdotool search --class apex-shell 2>/dev/null | head -3 || echo "no apex-shell window"
   DISPLAY=:0 xdotool search --class xfdesktop 2>/dev/null | head -2 || true
