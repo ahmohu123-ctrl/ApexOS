@@ -11,6 +11,7 @@ desktop-file-utils
 xdg-utils
 curl
 wget
+# keep both: the setup one-liner the user is told to run needs one of them
 libglib2.0-bin
 hicolor-icon-theme
 policykit-1
