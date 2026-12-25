@@ -1,0 +1,148 @@
+
+Debian GNU/Linux 12 apex ttyS0
+
+apex login: apex (automatic login)
+
+Linux apex 6.1.0-59-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.195-1 (2026-12-16) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hapex@apex:~$ APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-25T05:46:16Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+ok   /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+overlay         984M   22M  962M   3% /
+--- boots seen ---
+2026-12-25T05:46:16Z boot on 6.1.0-59-amd64 apex
+Fri Dec 25 05:46:16 AM UTC 2026
+--- display ---
+Screen 0: minimum 320 x 200, current 1344 x 756, maximum 8192 x 8192
+Virtual-1 connected primary 1344x756+0+0 (normal left inverted right x axis y axis) 341mm x 192mm
+   1344x756      75.00*+
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            1966         328        1330          22         468        1638
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        2014120 kB
+MemFree:         1362724 kB
+MemAvailable:    1677828 kB
+Buffers:            2448 kB
+Cached:           455744 kB
+SReclaimable:      21792 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+1062 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+1125 xfce4-session
+1193 xfwm4
+1232 xfdesktop
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+polkit.service
+serial-getty@ttyS0.service
+systemd-hostnamed.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1000.service
+wpa_supplicant.service
+--- wallpaper ---
+total 513
+-rw-r--r-- 1 root root 115364 Dec 25 05:25 apex-default.jpg
+-rw-r--r-- 1 root root 409507 Dec 25 05:24 apex-wallpaper.png
+Failed to init libxfconf: Error spawning command line “dbus-launch --autolaunch=0a105b855c2a41c9865bbaff6dffbd87 --binary-syntax --close-stderr”: Child process exited with code 1.
+--- windows ---
+--- welcome ---
+-rwxr-xr-x 1 root root 23855 Dec 25 05:25 /usr/local/bin/apex-oobe
+welcome: will run on this login
+--- shell ---
+-rwxr-xr-x 1 root root  2035 Dec 25 05:25 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 29899 Dec 25 05:25 /usr/local/bin/apex-shell
+--- session trace ---
+tail: cannot open '/tmp/apex-session.log' for reading: No such file or directory
+no session trace
+--- /tmp apex logs ---
+ls: cannot access '/tmp/apex-*.log': No such file or directory
+--- shell log ---
+tail: cannot open '/tmp/apex-shell.log' for reading: No such file or directory
+no shell log
+--- picom log ---
+tail: cannot open '/tmp/apex-picom.log' for reading: No such file or directory
+no picom log
+--- top rss (KiB) ---
+80272 xfce4-session
+73332 Xorg
+34824 xfdesktop
+30560 xfwm4
+29268 xfsettingsd
+28316 unattended-upgr
+27076 Thunar
+19128 NetworkManager
+12100 systemd
+10460 systemd
+ 9572 pulseaudio
+ 8936 systemd-journal
+ 8212 systemd-logind
+ 7792 polkitd
+ 7724 lightdm
+APEX-REPORT-END
+
+[?2004l[?2004hapex@apex:~$ sudo -n /usr/local/bin/apex-install-to-disk --disk /dev/vdb --user ahmed --password apex1234 --yes
+[?2004ltail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+==> target disk: /dev/vdb ( 20G)
+==> this erases everything on /dev/vdb
+==> wiping and partitioning
+==> root partition: /dev/vdb3
+==> making filesystems
+==> unpacking the system (this is the slow part)
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+==> taking the live boot machinery out of the installed system
+==> purged live-boot
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+==> purged live-boot-initramfs-tools
+==> purged live-config
+==> purged live-config-systemd
+==> live boot machinery handled, carrying on
+==> creating the user ahmed
+==> installing GRUB
+==> GRUB to the disk (BIOS)
+==> GRUB to the EFI partition
+==> grub.cfg is 4823 bytes
+==> rebuilding the initramfs for the installed system
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+==> building a plain initramfs for 6.1.0-59-amd64
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+tail -c 300 /var/log/apex-install.log 2>/dev/null; echo APEX-POLL-END
+==> target has no live-boot: writes go to the disk
+==> installed. power off, remove the medium, and boot the disk.
+APEX-INSTALL-DONE
+[?2004hapex@apex:~$ 

@@ -1,0 +1,125 @@
+APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-25T05:59:31Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+MISS /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+/dev/vda3        20G  3.4G   15G  19% /
+--- boots seen ---
+2026-12-25T05:59:31Z boot on 6.1.0-59-amd64 apex
+Fri Dec 25 05:59:31 UTC 2026
+--- display ---
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            1966         471        1351           5         288        1495
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        2014132 kB
+MemFree:         1383384 kB
+MemAvailable:    1531092 kB
+Buffers:           22296 kB
+Cached:           250740 kB
+SReclaimable:      22196 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+555 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+588 xfce4-session
+657 xfwm4
+674 xfdesktop
+682 python3 /usr/local/bin/apex-shell
+693 picom --config /etc/xdg/picom/picom.conf
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+polkit.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1001.service
+wpa_supplicant.service
+--- wallpaper ---
+total 516
+-rw-r--r-- 1 root root 115364 Dec 25 05:25 apex-default.jpg
+-rw-r--r-- 1 root root 409507 Dec 25 05:24 apex-wallpaper.png
+Failed to init libxfconf: Error spawning command line “dbus-launch --autolaunch=4c26bc2c68b446fb902d3d6dafee50d5 --binary-syntax --close-stderr”: Child process exited with code 1.
+--- windows ---
+--- welcome ---
+-rwxr-xr-x 1 root root 23855 Dec 25 05:25 /usr/local/bin/apex-oobe
+welcome: will run on this login
+-rw-r--r-- 1 ahmed ahmed 17 Dec 25 05:59 /tmp/apex-oobe.log
+starting welcome
+--- shell ---
+-rwxr-xr-x 1 root root  2035 Dec 25 05:25 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 29899 Dec 25 05:25 /usr/local/bin/apex-shell
+--- session trace ---
++ WP=/usr/share/backgrounds/apex/apex-default.jpg
++ sleep 1
++ pgrep -f [a]pex-shell
++ setsid apex-shell
++ sleep 1
++ pgrep -x picom
++ setsid picom --config /etc/xdg/picom/picom.conf
++ xrandr --listmonitors
++ sed s/[*+]$//
++ awk NR>1 {print $4}
++ tr \n  
++ MONS=Virtual-1 
++ [ -n Virtual-1  ]
++ echo monitors: Virtual-1 
+monitors: Virtual-1 
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace0/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace1/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace2/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace3/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
+--- /tmp apex logs ---
+-rw-r--r-- 1 ahmed ahmed   17 Dec 25 05:59 /tmp/apex-oobe.log
+-rw-r--r-- 1 ahmed ahmed  148 Dec 25 05:59 /tmp/apex-picom.log
+-rw-r--r-- 1 ahmed ahmed 1481 Dec 25 05:59 /tmp/apex-session.log
+-rw-r--r-- 1 ahmed ahmed  451 Dec 25 05:59 /tmp/apex-shell.log
+--- shell log ---
+
+(apex-shell:682): dbind-WARNING **: 05:59:30.649: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+/usr/local/bin/apex-shell:171: DeprecationWarning: Gdk.Screen.get_width is deprecated
+  self.W = self.screen.get_width()
+/usr/local/bin/apex-shell:172: DeprecationWarning: Gdk.Screen.get_height is deprecated
+  self.H = self.screen.get_height()
+--- picom log ---
+[ 12/25/26 05:59:31.105 x_create_picture_with_pictfmt_and_pixmap ERROR ] failed to create picture (X error 8 MATCH request 139 minor 4 serial 1849)
+--- top rss (KiB) ---
+117196 xfdesktop
+92600 Xorg
+81092 xfce4-session
+60992 picom
+52840 python3
+50492 python3
+29996 unattended-upgr
+29880 xfwm4
+28840 xfsettingsd
+26744 Thunar
+20480 NetworkManager
+17336 systemd-journal
+12548 pulseaudio
+11988 systemd
+10336 systemd
+APEX-REPORT-END

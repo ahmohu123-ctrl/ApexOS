@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "booted_from_stick": true,
+  "installed": true,
+  "autologin_to_desktop": true,
+  "welcome_on_first_boot": true,
+  "proof_file_first_boot": "written on the first boot at 2026-12-25T05:59:31Z",
+  "proof_file_second_boot": "written on the first boot at 2026-12-25T05:59:31Z",
+  "file_survived_reboot": true,
+  "boots_log_first": [
+    "2026-12-25T05:59:31Z boot on 6.1.0-59-amd64 apex",
+    "Fri Dec 25 05:59:31 UTC 2026"
+  ],
+  "boots_log_second": [
+    "2026-12-25T05:59:31Z boot on 6.1.0-59-amd64 apex",
+    "2026-12-25T06:01:25Z boot on 6.1.0-59-amd64 apex",
+    "Fri Dec 25 06:01:25 UTC 2026"
+  ],
+  "disk_after_second_boot": "/dev/vda3        20G  3.4G   15G  19% /",
+  "welcome_state_first": "-rwxr-xr-x 1 root root 23855 Dec 25 05:25 /usr/local/bin/apex-oobe | welcome: will run on this login | -rw-r--r-- 1 ahmed ahmed 17 Dec 25 05:59 /tmp/apex-oobe.log | starting welcome",
+  "welcome_state_second": "-rwxr-xr-x 1 root root 23855 Dec 25 05:25 /usr/local/bin/apex-oobe | welcome: already done | -rw-r--r-- 1 ahmed ahmed 28 Dec 25 06:01 /tmp/apex-oobe.log | already done, nothing to do",
+  "session_on_first_boot": [
+    "555 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch",
+    "588 xfce4-session",
+    "657 xfwm4",
+    "674 xfdesktop",
+    "682 python3 /usr/local/bin/apex-shell",
+    "693 picom --config /etc/xdg/picom/picom.conf"
+  ]
+}
