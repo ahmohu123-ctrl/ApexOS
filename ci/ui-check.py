@@ -245,14 +245,26 @@ def main():
     def win_count():
         """How many shell processes are running: the window probe in this image
         reports zero windows even when the desktop is plainly up, so the
-        process is the honest signal."""
+        process is the honest signal. The marker is matched as a whole line,
+        because the shell echoes the command line back."""
         if ser is None:
             return -1
-        ser.run("echo APEXWC=$(pgrep -fc apex-shell 2>/dev/null || echo 0)", "APEXWCDONE", 40)
-        m = re.findall(r"APEXWC=(\d+)", ser.text)
-        if not m:
+        tag = "APEXWC%d" % int(time.time() * 1000 % 1000000)
+        ser.write("echo %s-B; pgrep -fc apex-shell; echo %s-E\n" % (tag, tag))
+        ser.wait_for(tag + "-E", 40)
+        ser.pump()
+        lines = ser.text.replace("\r", "").split("\n")
+        starts = [i for i, l in enumerate(lines) if l.strip() == tag + "-B"]
+        ends = [i for i, l in enumerate(lines) if l.strip() == tag + "-E"]
+        if not starts or not ends:
             return -1
-        return int(m[-1])
+        i = starts[-1]
+        j = max([e for e in ends if e > i] or [-1])
+        if j <= i:
+            return -1
+        body = "\n".join(lines[i + 1:j]).strip()
+        m = re.search(r"(\d+)", body)
+        return int(m.group(1)) if m else 0
 
     # start the machine from the menu the way a person would: press ENTER
     # until the kernel is running, because one early press lands before the
