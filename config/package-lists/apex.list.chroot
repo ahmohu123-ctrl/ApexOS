@@ -9,6 +9,8 @@ libxfce4ui-utils
 dbus-x11
 desktop-file-utils
 xdg-utils
+curl
+wget
 libglib2.0-bin
 hicolor-icon-theme
 policykit-1
