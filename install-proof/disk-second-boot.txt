@@ -1,0 +1,1 @@
+inspection failed: name 'inspect_image' is not defined

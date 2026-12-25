@@ -1,0 +1,82 @@
+APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-25T00:51:37Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+MISS /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+/dev/vda3        20G  3.4G   15G  19% /
+--- boots seen ---
+2026-12-25T00:51:37Z boot on 6.1.0-59-amd64 apex
+2026-12-25T00:55:19Z boot on 6.1.0-59-amd64 apex
+Fri Dec 25 00:55:19 UTC 2026
+--- display ---
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            1966         312        1577           4         219        1654
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        2014132 kB
+MemFree:         1615020 kB
+MemAvailable:    1693880 kB
+Buffers:           21408 kB
+Cached:           183048 kB
+SReclaimable:      20312 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+379 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+systemd-hostnamed.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@102.service
+wpa_supplicant.service
+--- shell ---
+-rwxr-xr-x 1 root root  1254 Dec 24 22:16 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 27679 Dec 24 22:16 /usr/local/bin/apex-shell
+--- session trace ---
+tail: cannot open '/tmp/apex-session.log' for reading: No such file or directory
+no session trace
+--- /tmp apex logs ---
+ls: cannot access '/tmp/apex-*.log': No such file or directory
+--- shell log ---
+tail: cannot open '/tmp/apex-shell.log' for reading: No such file or directory
+no shell log
+--- picom log ---
+tail: cannot open '/tmp/apex-picom.log' for reading: No such file or directory
+no picom log
+--- top rss (KiB) ---
+134708 lightdm-gtk-gre
+75964 Xorg
+26324 unattended-upgr
+21252 NetworkManager
+14108 systemd-journal
+11980 systemd
+10376 systemd
+ 9360 pulseaudio
+ 7816 systemd-logind
+ 7476 lightdm
+ 7156 lightdm
+ 6700 systemd-hostnam
+ 5860 wpa_supplicant
+ 5824 systemd-udevd
+ 5312 lightdm
+APEX-REPORT-END
