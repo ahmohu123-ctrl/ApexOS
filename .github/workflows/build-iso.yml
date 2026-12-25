@@ -9,7 +9,10 @@ on:
       - 'config/**'
       - 'ci/provision.sh'
       - 'ci/make-assets.py'
-      - 'ci/apex-shell.py'
+      # every script provision.sh installs into the image: a change to one of
+      # these is a change to what the ISO ships, so it has to rebuild
+      - 'ci/apex-*.py'
+      - 'ci/apex-*.sh'
   workflow_dispatch:
 
 concurrency:
