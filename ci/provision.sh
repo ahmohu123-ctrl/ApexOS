@@ -163,8 +163,8 @@ cat > "$INC/etc/lightdm/lightdm.conf" <<'EOF'
 [Seat:*]
 autologin-user=apex
 autologin-user-timeout=0
-autologin-session=xfce
-user-session=xfce
+autologin-session=apex
+user-session=apex
 greeter-session=lightdm-gtk-greeter
 greeter-hide-users=false
 EOF
@@ -173,8 +173,8 @@ cat > "$INC/etc/lightdm/lightdm.conf.d/50-apex.conf" <<'EOF'
 [Seat:*]
 autologin-user=apex
 autologin-user-timeout=0
-autologin-session=xfce
-user-session=xfce
+autologin-session=apex
+user-session=apex
 greeter-session=lightdm-gtk-greeter
 EOF
 
@@ -224,14 +224,18 @@ EOF
 
 # one autostart entry, no OnlyShowIn filter: the shell, the wallpaper and the
 # compositor are started by our own script so nothing can filter them out
-cat > "$INC/etc/xdg/autostart/apex-session.desktop" <<'EOF'
+# The session is ours, not an entry in XFCE's autostart list. An autostart
+# entry is a request that the session manager may or may not honour - on the
+# build he tried it was ignored and the desktop came up bare - so the login
+# starts our script directly and the script starts XFCE itself.
+mkdir -p "$INC/usr/share/xsessions"
+cat > "$INC/usr/share/xsessions/apex.desktop" <<'EOF'
 [Desktop Entry]
-Type=Application
-Name=APEX session
+Name=ApexOS
+Comment=The APEX desktop
 Exec=/usr/local/bin/apex-session-start
-X-GNOME-Autostart-Phase=Desktop
-X-GNOME-Autostart-enabled=true
-NoDisplay=true
+Type=Application
+DesktopNames=XFCE
 EOF
 
 cat > "$INC/usr/local/bin/apex-session-start" <<'EOF'
@@ -270,6 +274,11 @@ for k in show-home show-filesystem show-removable show-trash; do
 done
 xfdesktop --reload 2>/dev/null || true
 pgrep -a -f '[a]pex-shell|[p]icom' || true
+
+# hand the rest of the session to XFCE: the window manager, the settings daemon
+# and the welcome run from here, and this process becomes the session
+export XDG_CURRENT_DESKTOP=XFCE
+exec xfce4-session
 EOF
 chmod 0755 "$INC/usr/local/bin/apex-session-start"
 
