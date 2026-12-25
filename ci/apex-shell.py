@@ -8,6 +8,7 @@ proportions everywhere else.
 Only the browser is installed; every other tile is drawn dimmed and does nothing.
 """
 import glob
+import json
 import os
 import re
 import subprocess
@@ -179,6 +180,7 @@ class Shell:
         self.css()
         self.windows = []
         self.geom = []
+        self.pinned = self.load_pinned()
         self.build_wallpaper()
         self.build_launcher()
         self.build_bar()
@@ -189,6 +191,50 @@ class Shell:
     # scale a reference pixel value to this screen
     def s(self, v):
         return max(1, int(round(v * self.k)))
+
+    # --- what he pinned to the taskbar, kept between sessions --------------
+    def pinned_path(self):
+        return os.path.expanduser("~/.config/apex/pinned.json")
+
+    def load_pinned(self):
+        try:
+            with open(self.pinned_path(), encoding="utf-8") as fh:
+                data = json.load(fh)
+            if isinstance(data, list):
+                return [str(x) for x in data if x]
+        except (OSError, ValueError):
+            pass
+        return []
+
+    def save_pinned(self):
+        try:
+            os.makedirs(os.path.dirname(self.pinned_path()), exist_ok=True)
+            with open(self.pinned_path(), "w", encoding="utf-8") as fh:
+                json.dump(self.pinned, fh)
+        except OSError as exc:
+            print("pin: could not save: %s" % exc, flush=True)
+
+    def toggle_pin(self, cmd):
+        if cmd in self.pinned:
+            self.pinned.remove(cmd)
+        else:
+            self.pinned.append(cmd)
+        self.save_pinned()
+        self.refresh_pins()
+
+    def refresh_pins(self):
+        centre = getattr(self, "bar_centre", None)
+        if centre is None:
+            return
+        for child in list(centre.get_children()):
+            child.destroy()
+        for icon, cmd, klass in DOCK:
+            centre.pack_start(self.dock_icon(icon, cmd, klass), False, False, 0)
+        for cmd in self.pinned:
+            if any(cmd == d[1] for d in DOCK):
+                continue
+            centre.pack_start(self.dock_icon(cmd, cmd, cmd), False, False, 0)
+        centre.show_all()
 
     def css(self):
         k = self.k
@@ -484,8 +530,23 @@ class Shell:
         inner.pack_start(image, False, False, 0)
         inner.pack_start(text, False, False, 0)
         box.add(inner)
-        if present:
-            box.connect("button-release-event", lambda *_: self.activate_or_launch(cmd, klass))
+
+        def on_click(_w, event):
+            if event.button == 3:
+                menu = Gtk.Menu()
+                label = "Unpin from taskbar" if cmd in self.pinned else "Pin to taskbar"
+                item = Gtk.MenuItem(label=label)
+                item.connect("activate", lambda *_: self.toggle_pin(cmd))
+                menu.append(item)
+                menu.show_all()
+                menu.popup_at_pointer(event)
+                return True
+            if event.button == 1 and present:
+                self.activate_or_launch(cmd, klass)
+                return True
+            return False
+
+        box.connect("button-release-event", on_click)
         return box
 
     def recent_row(self, name, when):
@@ -576,8 +637,13 @@ class Shell:
         centre = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=self.s(9))
         centre.set_halign(Gtk.Align.CENTER)
         centre.set_valign(Gtk.Align.CENTER)
+        self.bar_centre = centre
         for icon, cmd, klass in DOCK:
             centre.pack_start(self.dock_icon(icon, cmd, klass), False, False, 0)
+        for cmd in self.pinned:
+            if any(cmd == d[1] for d in DOCK):
+                continue
+            centre.pack_start(self.dock_icon(cmd, cmd, cmd), False, False, 0)
         box.attach(centre, 1, 0, 1, 1)
 
         # Windows-style status at the right end: language, keyboard, sound,
