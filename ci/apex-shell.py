@@ -174,6 +174,7 @@ class Shell:
         self.css()
         self.windows = []
         self.geom = []
+        self.build_wallpaper()
         self.build_launcher()
         self.build_bar()
         self.present()
@@ -248,6 +249,42 @@ class Shell:
         self.windows.append(win)
         self.geom.append((width, height, x, y))
         return win
+
+    def build_wallpaper(self):
+        """The wallpaper is the shell's own window, not a desktop setting.
+
+        xfdesktop's backdrop keys did not survive the install, and a missing
+        wallpaper is the first thing anyone notices, so the shell draws it
+        itself: a window at the bottom of the stack, no decoration, no focus,
+        no input at all.
+        """
+        for path in ("/usr/share/backgrounds/apex/apex-default.jpg",
+                     "/usr/share/backgrounds/apex/apex-wallpaper.png"):
+            if not os.path.exists(path):
+                continue
+            try:
+                from gi.repository import GdkPixbuf
+                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, self.W, self.H, False)
+                win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
+                win.set_decorated(False)
+                win.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
+                win.set_keep_below(True)
+                win.set_accept_focus(False)
+                win.set_skip_taskbar_hint(True)
+                win.set_skip_pager_hint(True)
+                win.set_default_size(self.W, self.H)
+                win.move(0, 0)
+                win.add(Gtk.Image.new_from_pixbuf(pix))
+                win.show_all()
+                try:
+                    import cairo
+                    win.input_shape_combine_region(cairo.Region())
+                except Exception as exc:
+                    print("wallpaper: could not make it click-through: %s" % exc, flush=True)
+                self.wallpaper = win
+                return
+            except Exception as exc:
+                print("wallpaper failed for %s: %s" % (path, exc), flush=True)
 
     def present(self):
         for win in self.windows:
