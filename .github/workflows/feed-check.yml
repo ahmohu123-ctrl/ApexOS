@@ -1,4 +1,5 @@
 name: feed-check
+# run 3 against build-133
 
 # Proves the loop that keeps him off the USB stick: an ApexOS package comes
 # down from the public feed through the update window's own commands, and the
@@ -39,11 +40,21 @@ jobs:
           echo "testing build run $RUN_ID"
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
 
-      - name: Fetch the ISO from that run
+      - name: Fetch the ISO from the newest build release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "${{ steps.pick.outputs.run_id }}" -n apexos-iso -D /tmp/iso
+          set -e
+          mkdir -p /tmp/iso
+          TAG="${{ inputs.run_id }}"
+          case "$TAG" in
+            "") TAG=$(gh release list --limit 30 --json tagName \
+                   --jq '[.[] | select(.tagName|startswith("build-"))][0].tagName') ;;
+            build-*) : ;;
+            *) TAG="build-$TAG" ;;
+          esac
+          echo "using release $TAG"
+          gh release download "$TAG" -p '*.iso' -D /tmp/iso
           ls -lh /tmp/iso
 
       - name: Install QEMU and tools
