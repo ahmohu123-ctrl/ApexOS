@@ -1,0 +1,12 @@
+#!/bin/sh
+# The free archive stack: the GNOME archive manager for the window, p7zip for
+# zip/7z/rar, unar for RAR5, zenity for the "Extract to..." folder picker and
+# xclip for "Copy path". No paid tool anywhere.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+apt-get update || true
+apt-get install -y --no-install-recommends \
+  file-roller p7zip-full unrar-free unar zenity xclip || true
+command -v 7z >/dev/null 2>&1 && echo "7z: yes" || echo "7z: MISSING"
+command -v unar >/dev/null 2>&1 && echo "unar: yes" || echo "unar: MISSING"
+command -v file-roller >/dev/null 2>&1 && echo "file-roller: yes" || echo "file-roller: MISSING"
