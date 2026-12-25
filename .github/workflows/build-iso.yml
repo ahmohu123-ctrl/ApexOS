@@ -56,6 +56,13 @@ jobs:
             bash ci/provision.sh
             sh auto/config
             lb build 2>&1 | tee /build/build.log
+            # the menu the stick shows first: live-build writes the name of the
+            # distribution it is built on, so rewrite every generated menu and
+            # rebuild only the image
+            grep -rl 'Debian GNU/Linux' binary/ 2>/dev/null | while read -r f; do
+              sed -i 's/Debian GNU\/Linux 12 (bookworm)/ApexOS/g; s/Debian GNU\/Linux/ApexOS/g' "$f"
+            done || true
+            lb binary_iso 2>&1 | tee -a /build/build.log
           '
           sudo chown -R "$(id -u):$(id -g)" .
 
