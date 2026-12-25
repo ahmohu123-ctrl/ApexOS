@@ -311,6 +311,27 @@ def main():
                 return int(line.strip())
         return -1
 
+    def window_names():
+        out = sh_run(XENV + "for w in $(xdotool search --name . 2>/dev/null); do "
+                     "xdotool getwindowname $w 2>/dev/null; done", 40)
+        return out or ""
+
+    def wait_named(needles, limit, label):
+        """A window whose title says it is the program we asked for. Class
+        names lie here: the shell's own window is not found by its class while
+        seven windows exist."""
+        began = time.time()
+        while time.time() - began < limit:
+            names = window_names().lower()
+            for needle in needles:
+                if needle.lower() in names:
+                    print("%s: window up after %ds (%s)" % (label, int(time.time() - began), needle), flush=True)
+                    return True
+            time.sleep(8)
+        print("%s: NO window after %ds; titles were: %s"
+              % (label, limit, window_names().replace("\n", " | ")[:300]), flush=True)
+        return False
+
     def wait_window(classes, limit, label):
         began = time.time()
         while time.time() - began < limit:
@@ -389,8 +410,8 @@ def main():
                           ("arcar.rar", ["file-roller", "File-roller", "org.gnome.FileRoller"])):
         if name.endswith(".rar") and not rar_ok:
             continue
-        ser.write(XENV + "setsid xdg-open %s/%s >/tmp/apex-open-%s.log 2>&1 &\n" % (DOWN, name, name))
-        ok = wait_window(classes, 90, "opening %s" % name)
+        ser.write(XENV + "setsid gio open %s/%s >/tmp/apex-open-%s.log 2>&1 &\n" % (DOWN, name, name))
+        ok = wait_named([name, "archive manager"], 90, "opening %s" % name)
         applog = sh_run("tail -4 /tmp/apex-open-%s.log 2>/dev/null" % name, 20)
         notes["open_%s_log" % name] = applog
         record("opening %s opens the archive manager" % name, ok, "assoc-%s" % name.split(".")[-1],
@@ -402,8 +423,8 @@ def main():
     ser.write("python3 -c \"import urllib.request;urllib.request.urlretrieve("
               "'https://www.7-zip.org/a/7z2408-x64.exe','%s/7z-installer.exe')\"; echo APEX-EXE-$?\n" % DOWN)
     if ser.wait_for("APEX-EXE-0", 300):
-        ser.write(XENV + "setsid xdg-open %s/7z-installer.exe >/tmp/apex-open-exe.log 2>&1 &\n" % DOWN)
-        ok = wait_window(["wine", "Wine", "7z"], 180, "opening the .exe")
+        ser.write(XENV + "setsid gio open %s/7z-installer.exe >/tmp/apex-open-exe.log 2>&1 &\n" % DOWN)
+        ok = wait_named(["7-zip", "wine"], 180, "opening the .exe")
         record("opening a .exe lands in Wine", ok, "assoc-exe")
     else:
         record("opening a .exe lands in Wine", False, None, "could not download the exe")
