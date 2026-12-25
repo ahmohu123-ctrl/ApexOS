@@ -397,3 +397,6 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# build 90 carries the installer fix: the live-boot purge cannot abort an
+# install, and a failure names the command that failed
