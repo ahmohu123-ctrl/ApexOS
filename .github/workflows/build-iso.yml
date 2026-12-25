@@ -105,23 +105,34 @@ jobs:
       - name: Boot the ISO and prove the desktop
         run: python3 ci/boot-test.py live-image-amd64.hybrid.iso
 
-      - name: Upload the ISO
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: apexos-iso
-          path: live-image-amd64.hybrid.iso
-          retention-days: 7
-          compression-level: 0
+      - name: Publish the ISO as a release asset
+        # Actions artifact storage is capped and this image is 1.6 GB, so the
+        # image goes on a release instead: no quota, and a link he can use.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG="build-${{ github.run_number }}"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "live-image-amd64.hybrid.iso#ApexOS-$TAG.iso" \
+            --title "ApexOS build ${{ github.run_number }}" \
+            --notes "Automated build ${{ github.run_number }} from ${{ github.sha }}."
+          echo "published release $TAG"
 
-      - name: Upload the boot proof
+      - name: Publish the boot proof
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: boot-proof
-          path: |
-            boot-proof/
-            serial.log
-            build.log
-            iso.sha256
-          retention-days: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/out
+          cp -r boot-proof /tmp/out/ 2>/dev/null || true
+          cp serial.log build.log iso.sha256 /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q .
+          git config user.email "apex@localhost"
+          git config user.name "ApexOS"
+          git checkout -q -b proof-boot
+          git add -A
+          git commit -q -m "boot proof for build ${{ github.run_number }}" || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" proof-boot
