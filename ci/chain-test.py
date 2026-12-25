@@ -404,3 +404,4 @@ if __name__ == "__main__":
 # install, and a failure names the command that failed
 # chain run against build 92: English-only default locale, direction from the chosen language
 # chain run on build 93: autostart phases, so the shell and the wallpaper are up before the welcome
+# chain run on build 94: wallpaper set per monitor per workspace
