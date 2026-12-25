@@ -1,0 +1,93 @@
+APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-25T14:26:53Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+MISS /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+/dev/vda3        20G  4.9G   14G  27% /
+--- boots seen ---
+2026-12-25T14:26:52Z boot on 6.1.0-59-amd64 apex
+Fri Dec 25 14:26:53 UTC 2026
+--- display ---
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            2971         370        2469           1         275        2601
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        3043252 kB
+MemFree:         2528504 kB
+MemAvailable:    2663544 kB
+Buffers:           19120 kB
+Cached:           241876 kB
+SReclaimable:      21076 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+586 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+619 xfce4-session
+688 xfwm4
+705 xfdesktop
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+polkit.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1001.service
+wpa_supplicant.service
+--- wallpaper ---
+total 516
+-rw-r--r-- 1 root root 115364 Dec 25 13:25 apex-default.jpg
+-rw-r--r-- 1 root root 409507 Dec 25 13:25 apex-wallpaper.png
+Failed to init libxfconf: Error spawning command line “dbus-launch --autolaunch=3abd4d608c284c39af16abbaceee3407 --binary-syntax --close-stderr”: Child process exited with code 1.
+--- windows ---
+--- welcome ---
+-rwxr-xr-x 1 root root 28407 Dec 25 13:25 /usr/local/bin/apex-oobe
+welcome: will run on this login
+--- shell ---
+-rwxr-xr-x 1 root root  2035 Dec 25 13:25 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 36018 Dec 25 13:25 /usr/local/bin/apex-shell
+--- session trace ---
+tail: cannot open '/tmp/apex-session.log' for reading: No such file or directory
+no session trace
+--- /tmp apex logs ---
+ls: cannot access '/tmp/apex-*.log': No such file or directory
+--- shell log ---
+tail: cannot open '/tmp/apex-shell.log' for reading: No such file or directory
+no shell log
+--- picom log ---
+tail: cannot open '/tmp/apex-picom.log' for reading: No such file or directory
+no picom log
+--- top rss (KiB) ---
+96600 xfdesktop
+81172 xfce4-session
+72212 Xorg
+30760 xfwm4
+28792 xfsettingsd
+28256 unattended-upgr
+26936 Thunar
+21540 NetworkManager
+17336 systemd-journal
+11896 systemd
+11536 pulseaudio
+10536 systemd
+ 9696 lightdm
+ 7848 xfconfd
+ 7828 systemd-logind
+APEX-REPORT-END
