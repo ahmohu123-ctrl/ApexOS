@@ -115,9 +115,15 @@ cat > /target/etc/hosts <<EOF
 127.0.1.1   $HOSTNAME_NEW
 EOF
 
-# no autologin on an installed system: it has a real account now
-sed -i '/^autologin/d' /target/etc/lightdm/lightdm.conf 2>/dev/null || true
-sed -i '/^autologin/d' /target/etc/lightdm/lightdm.conf.d/*.conf 2>/dev/null || true
+# the machine boots straight to the desktop as the account we just created;
+# Settings has a switch that turns the password prompt back on
+for f in /target/etc/lightdm/lightdm.conf /target/etc/lightdm/lightdm.conf.d/50-apex.conf; do
+  [ -f "$f" ] || continue
+  sed -i "s/^autologin-user=.*/autologin-user=$USER_NAME/" "$f"
+  grep -q '^autologin-user=' "$f" || echo "autologin-user=$USER_NAME" >> "$f"
+  grep -q '^autologin-user-timeout=' "$f" || echo "autologin-user-timeout=0" >> "$f"
+  grep -q '^autologin-session=' "$f" || echo "autologin-session=xfce" >> "$f"
+done
 # the live-only installer entry has no business on the installed system
 rm -f /target/usr/share/applications/apex-install.desktop
 
