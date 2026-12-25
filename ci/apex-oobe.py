@@ -139,6 +139,11 @@ class Oobe:
         gi.require_version("Gdk", "3.0")
         from gi.repository import Gtk, Gdk, GLib
         self.Gtk, self.Gdk, self.GLib = Gtk, Gdk, GLib
+        # English lays out left to right, Arabic right to left, and the choice
+        # is the language itself rather than whatever catalogue gettext finds
+        arabic = os.environ.get("LANG", "").startswith("ar")
+        Gtk.Widget.set_default_direction(
+            Gtk.TextDirection.RTL if arabic else Gtk.TextDirection.LTR)
 
         self.lang = "en"
         self.language_applied = False
