@@ -303,7 +303,9 @@ def boot_installed(label, walk_welcome=False):
         print(ser.text[-2000:], flush=True)
         stop(proc, mon)
         return None
-    time.sleep(4)
+    # the session draws after the report: give the shell and the wallpaper
+    # time to come up before the picture, or the picture lies
+    time.sleep(14)
     mon.shot(label)
     if walk_welcome:
         # the welcome is on screen: photograph it, then walk it with Enter the
