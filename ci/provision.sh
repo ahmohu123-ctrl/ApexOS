@@ -845,7 +845,7 @@ APEXREPO
   # The remote feed only goes in once it actually exists: an apt source that
   # 404s makes every apt-get update in the build fail, and it took a build down
   # once already. The build that publishes the feed arms the next build.
-  FEED_URL="https://raw.githubusercontent.com/ahmohu123-ctrl/ApexOS/apt-feed"
+  FEED_URL="https://raw.githubusercontent.com/ahmohu123-ctrl/apexos-feed/main"
   if curl -fsS --max-time 20 -o /dev/null "$FEED_URL/Packages" 2>/dev/null; then
     echo "deb [trusted=yes] $FEED_URL ./" >> "$INC/etc/apt/sources.list.d/apex.list"
     say "the APEX feed is live: the image carries it"
