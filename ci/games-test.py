@@ -31,7 +31,7 @@ BOOT_DEADLINE = int(os.environ.get("BOOT_TIMEOUT", "1800"))
 ONLINE_BOOT_DEADLINE = int(os.environ.get("ONLINE_BOOT_TIMEOUT", "2700"))
 INSTALL_DEADLINE = int(os.environ.get("INSTALL_TIMEOUT", "3000"))
 GAMES_DEADLINE = int(os.environ.get("GAMES_TIMEOUT", "1800"))
-STEAM_DEADLINE = int(os.environ.get("STEAM_TIMEOUT", "900"))
+STEAM_DEADLINE = int(os.environ.get("STEAM_TIMEOUT", "640"))
 PASSWORD = "apex1234"
 
 
@@ -338,13 +338,26 @@ def main():
     print("\n=== Enter: open Steam ===", flush=True)
     mon.key("ret")
     began = time.time()
-    shot_at = 0
+    shots = []
+    n = 0
     while time.time() - began < STEAM_DEADLINE:
-        time.sleep(10)
-        if time.time() - began - shot_at > 45:
-            shot_at = time.time() - began
-            mon.shot("games-steam-%ds" % int(shot_at))
-    mon.shot("games-steam")
+        time.sleep(40)
+        n += 1
+        # a key every 40 seconds: the X screen blanks on idle, and a blanked
+        # screen photographs as black whether Steam is running or not
+        try:
+            mon.key("shift")
+        except Exception:
+            pass
+        if n % 3 == 0:
+            try:
+                mon.key("ret")
+            except Exception:
+                pass
+        name = "games-steam-%02d" % n
+        mon.shot(name)
+        shots.append(name)
+    result_shots = shots
 
     result = {
         "passed": True,
@@ -355,6 +368,7 @@ def main():
         "games_seconds": int(began - began),
         "steam_started_after": int(time.time() - began),
         "serial_marker": "APEX-GAMES-DONE" in ser.text,
+        "steam_screenshots": result_shots,
     }
     (WORK / "games.json").write_text(json.dumps(result, indent=2))
     print("\n" + json.dumps(result, indent=2), flush=True)
