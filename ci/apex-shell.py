@@ -113,16 +113,21 @@ def system_facts():
                 parts = line.split(":")
                 if len(parts) == 2:
                     info[parts[0]] = int(parts[1].strip().split()[0])
-        total = info.get("MemTotal", 0) / 1048576.0
-        avail = info.get("MemAvailable", info.get("MemFree", 0)) / 1048576.0
-        facts.append(("Memory", "%.1f GB free of %.1f GB" % (avail, total)))
+        total_kb = info.get("MemTotal", 0)
+        avail_kb = info.get("MemAvailable", info.get("MemFree", 0))
+        used_mb = int(round((total_kb - avail_kb) / 1024.0))
+        total = total_kb / 1048576.0
+        # used, not free: this is the number the system is judged on, and it has
+        # to read the same whether it is taken from here or from free -m
+        facts.append(("Memory", "Used %d MB of %.1f GB" % (used_mb, total)))
     except OSError:
         pass
     try:
         st = os.statvfs("/")
         free = st.f_bavail * st.f_frsize / 1073741824.0
         size = st.f_blocks * st.f_frsize / 1073741824.0
-        facts.append(("Storage", "%.1f GB free of %.1f GB" % (free, size)))
+        facts.append(("Storage", "%.1f GB used, %.1f GB free of %.1f GB"
+                      % (size - free, free, size)))
     except OSError:
         pass
     try:
