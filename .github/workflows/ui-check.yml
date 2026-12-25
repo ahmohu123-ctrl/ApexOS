@@ -42,16 +42,21 @@ jobs:
           echo "testing build run $RUN_ID"
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
 
-      - name: Fetch the ISO from that run
+      - name: Fetch the ISO from the newest build release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh run download "${{ steps.pick.outputs.run_id }}" -n apexos-iso -D /tmp/iso; then
-            OLD=$(gh run list --workflow=build-iso --status=success --limit=1 \
-              --json databaseId --jq '.[0].databaseId')
-            echo "no ISO on that run, falling back to the newest green build $OLD"
-            gh run download "$OLD" -n apexos-iso -D /tmp/iso
-          fi
+          set -e
+          mkdir -p /tmp/iso
+          TAG="${{ inputs.run_id }}"
+          case "$TAG" in
+            "") TAG=$(gh release list --limit 30 --json tagName \
+                   --jq '[.[] | select(.tagName|startswith("build-"))][0].tagName') ;;
+            build-*) : ;;
+            *) TAG="build-$TAG" ;;
+          esac
+          echo "using release $TAG"
+          gh release download "$TAG" -p '*.iso' -D /tmp/iso
           ls -lh /tmp/iso
 
       - name: Install QEMU, OVMF and tools
