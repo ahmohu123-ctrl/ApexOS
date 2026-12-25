@@ -324,7 +324,7 @@ def main():
     else:
         notes["added_line"] = False
 
-    reach = sh_run("curl -fsS --max-time 25 -o /dev/null -w '%{http_code}' %s/Packages 2>/dev/null" % FEED, 60)
+    reach = sh_run("curl -fsS --max-time 25 -o /dev/null -w '%%{http_code}' %s/Packages 2>/dev/null" % FEED, 60)
     notes["packages_http"] = reach
     record("the feed answers from inside the system", reach.strip().endswith("200"), None, reach.strip())
 
