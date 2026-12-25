@@ -469,7 +469,7 @@ EOF
 # --- English by default, Arabic one click away in the tray ---
 cat > "$INC/etc/default/locale" <<'EOF'
 LANG=en_US.UTF-8
-LANGUAGE=en_US:ar_EG:en
+LANGUAGE=en_US
 LC_MESSAGES=en_US.UTF-8
 LC_TIME=en_US.UTF-8
 LC_NUMERIC=en_US.UTF-8
@@ -480,7 +480,7 @@ EOF
 
 cat > "$INC/etc/environment" <<'EOF'
 LANG=en_US.UTF-8
-LANGUAGE=en_US:ar_EG:en
+LANGUAGE=en_US
 EOF
 
 # --- keyboard: US + Arabic on Alt+Shift ---
