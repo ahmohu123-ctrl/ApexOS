@@ -12,6 +12,10 @@ if [ -f /etc/default/grub ]; then
     grep -q '^GRUB_BACKGROUND=' /etc/default/grub || echo 'GRUB_BACKGROUND="/boot/grub/apex.png"' >> /etc/default/grub
   fi
   grep -q '^GRUB_TIMEOUT_STYLE=' /etc/default/grub || echo 'GRUB_TIMEOUT_STYLE=menu' >> /etc/default/grub
+  # the menu has to offer a way back in: recovery mode is not hidden
+  sed -i 's/^GRUB_DISABLE_RECOVERY=.*/GRUB_DISABLE_RECOVERY="false"/' /etc/default/grub
+  grep -q '^GRUB_DISABLE_RECOVERY=' /etc/default/grub || echo 'GRUB_DISABLE_RECOVERY="false"' >> /etc/default/grub
+  grep -q '^GRUB_TIMEOUT=' /etc/default/grub || echo 'GRUB_TIMEOUT=5' >> /etc/default/grub
   update-grub 2>/dev/null || grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null || true
 fi
 echo "grub: $(grep -h '^GRUB_DISTRIBUTOR=' /etc/default/grub 2>/dev/null || echo none)"
