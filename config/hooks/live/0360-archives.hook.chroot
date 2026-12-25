@@ -7,6 +7,8 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update || true
 apt-get install -y --no-install-recommends \
   file-roller p7zip-full unrar-free unar zenity xclip || true
+update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+update-mime-database /usr/share/mime >/dev/null 2>&1 || true
 command -v 7z >/dev/null 2>&1 && echo "7z: yes" || echo "7z: MISSING"
 command -v unar >/dev/null 2>&1 && echo "unar: yes" || echo "unar: MISSING"
 command -v file-roller >/dev/null 2>&1 && echo "file-roller: yes" || echo "file-roller: MISSING"
