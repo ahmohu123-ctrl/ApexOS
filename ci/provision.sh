@@ -268,6 +268,7 @@ cat > "$INC/etc/xdg/autostart/apex-session.desktop" <<'EOF'
 Type=Application
 Name=APEX session
 Exec=/usr/local/bin/apex-session-start
+X-GNOME-Autostart-Phase=Desktop
 X-GNOME-Autostart-enabled=true
 NoDisplay=true
 EOF
@@ -396,6 +397,7 @@ Name=APEX Welcome
 Comment=First-run setup: the greeting, the language, the network
 Exec=/usr/local/bin/apex-oobe
 OnlyShowIn=XFCE;
+X-GNOME-Autostart-Phase=Application
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
 EOF
@@ -541,6 +543,9 @@ sleep 25
   pgrep -a -f 'xfwm4|xfdesktop|picom|apex-shell|xfce4-session|Xorg' || true
   echo "--- running services ---"
   systemctl list-units --type=service --state=running --no-pager --no-legend | awk '{print $1}'
+  echo "--- windows ---"
+  DISPLAY=:0 xdotool search --class apex-shell 2>/dev/null | head -3 || echo "no apex-shell window"
+  DISPLAY=:0 xdotool search --class xfdesktop 2>/dev/null | head -2 || true
   echo "--- welcome ---"
   ls -l /usr/local/bin/apex-oobe 2>/dev/null || echo "welcome: missing"
   if ls /home/*/.config/apex-oobe.done >/dev/null 2>&1; then
