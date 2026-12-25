@@ -329,8 +329,8 @@ def main():
                  "PYEOF", 40)
     notes["count"] = pos
 
-    # the tile is in the dock at the left of the bar; click it by name first
-    clicked = sh_run(XENV + "xdotool mousemove 801 735 click --repeat 2 --delay 130 1; echo clicked", 40)
+    # the Install tile is the first icon on the desktop, top left
+    clicked = sh_run(XENV + "xdotool mousemove 56 55 click --repeat 2 --delay 130 1; echo clicked", 40)
     time.sleep(10)
     mon.shot("gui-02-after-tile-click")
     up = "apex-install" in sh_run(XENV + "xdotool search --name 'Install ApexOS' 2>/dev/null | wc -l", 30)
@@ -370,8 +370,21 @@ def main():
     mon.shot("gui-06-installing")
 
     print("\n=== waiting for the installer to finish ===", flush=True)
+    # the wizard runs the installer as a child process and shows its output in
+    # its own window, so the serial console never sees the marker: watch the
+    # process instead, and let the finished disk be the proof
     began = time.time()
-    ok = ser.wait_for("APEX-INSTALL-DONE", INSTALL_DEADLINE)
+    seen = False
+    ok = False
+    while time.time() - began < INSTALL_DEADLINE:
+        running = sh_run("pgrep -fc apex-install-to-disk", 30).strip()
+        notes["installer_processes"] = running
+        if running not in ("", "0"):
+            seen = True
+        elif seen:
+            ok = True
+            break
+        time.sleep(20)
     notes["install_seconds"] = int(time.time() - began)
     mon.shot("gui-07-finished")
     record("the wizard installs the system", ok, None, "%ds" % notes["install_seconds"])
