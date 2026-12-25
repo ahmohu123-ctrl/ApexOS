@@ -356,6 +356,7 @@ EOF
 # --- the update window: the same commands the system runs by itself ---
 install -m 0755 "$ROOT/ci/apex-update.py" "$INC/usr/local/bin/apex-update"
 install -m 0755 "$ROOT/ci/apex-update-run.sh" "$INC/usr/local/bin/apex-update-run"
+install -m 0755 "$ROOT/ci/apex-autologin.sh" "$INC/usr/local/bin/apex-autologin"
 cat > "$INC/usr/share/applications/apex-update.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
@@ -395,7 +396,7 @@ EOF
 # a live session may run the installer without a password; the installed
 # system gets its own account and its own password
 cat > "$INC/etc/sudoers.d/10-apex-live" <<'EOF'
-%sudo ALL=(ALL) NOPASSWD: /usr/local/bin/apex-install-to-disk, /usr/sbin/apex-install-to-disk, /usr/local/bin/apex-update-run
+%sudo ALL=(ALL) NOPASSWD: /usr/local/bin/apex-install-to-disk, /usr/sbin/apex-install-to-disk, /usr/local/bin/apex-update-run, /usr/local/bin/apex-autologin
 EOF
 chmod 0440 "$INC/etc/sudoers.d/10-apex-live"
 
@@ -466,6 +467,9 @@ sleep 25
   if [ ! -f /root/apex-install-proof ]; then
     echo "written on the first boot at $(date -u '+%Y-%m-%dT%H:%M:%SZ')" > /root/apex-install-proof 2>/dev/null || true
   fi
+  # push it to the disk now: a machine that is powered off moments later must
+  # still find this file on the next boot
+  sync
   echo "--- proof file ---"
   cat /root/apex-install-proof 2>/dev/null || echo "no proof file"
   echo "--- installed pieces ---"
@@ -509,6 +513,7 @@ sleep 25
   ps -eo rss=,comm= --sort=-rss | head -15
   echo "APEX-REPORT-END"
 } > "$out" 2>&1
+sync
 cat "$out" > /dev/ttyS0 2>/dev/null || true
 exit 0
 EOF
