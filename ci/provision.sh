@@ -813,6 +813,7 @@ UCA
 cp "$INC/etc/xdg/Thunar/uca.xml" "$INC/etc/skel/.config/Thunar/uca.xml"
 
 # --- the APEX package: what makes an installed system updatable -----------
+# (the feed push needs contents: write in build-iso.yml, or the build ends with a 403)
 # The scripts above are installed twice on purpose: once as plain files, so the
 # live medium works even if packaging fails, and once inside apex-desktop, so
 # an installed machine owns them as a package and the update window can upgrade
