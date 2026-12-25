@@ -53,6 +53,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 qemu-utils python3-pil
 
+      - name: Allow loop devices for the disk inspection
+        run: sudo apt-get install -y util-linux && sudo modprobe loop || true
+
       - name: Install, boot, reboot, check
         run: |
           ISO=$(ls /tmp/iso/*.iso | head -1)
