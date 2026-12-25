@@ -567,10 +567,12 @@ Categories=System;
 WINEDESK
 chmod 0644 "$INC/usr/share/applications/apex-wine-run.desktop"
 
-# the default handler, system-wide, so a new account inherits it
+# the default handlers, system-wide, so a new account inherits them.
+# Written as one clean file: appending a second [Default Applications] section
+# to an existing mimeapps.list makes the whole file unreadable, and that is
+# exactly what happened - every default came back empty.
 mkdir -p "$INC/etc/xdg"
-if [ -f "$INC/etc/xdg/mimeapps.list" ]; then
-  grep -q 'x-ms-dos-executable' "$INC/etc/xdg/mimeapps.list" || cat >> "$INC/etc/xdg/mimeapps.list" <<'MIME'
+cat > "$INC/etc/xdg/mimeapps.list" <<'MIME'
 [Default Applications]
 application/x-ms-dos-executable=apex-wine-run.desktop
 application/x-msdownload=apex-wine-run.desktop
@@ -587,25 +589,6 @@ application/x-bzip2=org.gnome.FileRoller.desktop
 application/x-xz=org.gnome.FileRoller.desktop
 application/zstd=org.gnome.FileRoller.desktop
 MIME
-else
-  cat > "$INC/etc/xdg/mimeapps.list" <<'MIME'
-[Default Applications]
-application/x-ms-dos-executable=apex-wine-run.desktop
-application/x-msdownload=apex-wine-run.desktop
-application/vnd.microsoft.portable-executable=apex-wine-run.desktop
-application/zip=org.gnome.FileRoller.desktop
-application/x-7z-compressed=org.gnome.FileRoller.desktop
-application/vnd.rar=org.gnome.FileRoller.desktop
-application/x-rar=org.gnome.FileRoller.desktop
-application/x-rar-compressed=org.gnome.FileRoller.desktop
-application/x-tar=org.gnome.FileRoller.desktop
-application/gzip=org.gnome.FileRoller.desktop
-application/x-compressed-tar=org.gnome.FileRoller.desktop
-application/x-bzip2=org.gnome.FileRoller.desktop
-application/x-xz=org.gnome.FileRoller.desktop
-application/zstd=org.gnome.FileRoller.desktop
-MIME
-fi
 
 # --- archives: a free extractor that opens on a double-click --------------
 # zip, rar and 7z all have to open in the archive manager, and the right-click
