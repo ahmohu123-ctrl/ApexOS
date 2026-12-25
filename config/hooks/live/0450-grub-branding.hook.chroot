@@ -1,0 +1,17 @@
+#!/bin/sh
+# The boot menu belongs to ApexOS, not to the distribution it is built on:
+# the distributor name, and the APEX mark behind the menu.
+set -e
+MARK=/usr/share/plymouth/themes/apex/mark.png
+if [ -f /etc/default/grub ]; then
+  sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="ApexOS"/' /etc/default/grub
+  grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub || echo 'GRUB_DISTRIBUTOR="ApexOS"' >> /etc/default/grub
+  mkdir -p /boot/grub
+  if [ -f "$MARK" ]; then
+    cp "$MARK" /boot/grub/apex.png 2>/dev/null || true
+    grep -q '^GRUB_BACKGROUND=' /etc/default/grub || echo 'GRUB_BACKGROUND="/boot/grub/apex.png"' >> /etc/default/grub
+  fi
+  grep -q '^GRUB_TIMEOUT_STYLE=' /etc/default/grub || echo 'GRUB_TIMEOUT_STYLE=menu' >> /etc/default/grub
+  update-grub 2>/dev/null || grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null || true
+fi
+echo "grub: $(grep -h '^GRUB_DISTRIBUTOR=' /etc/default/grub 2>/dev/null || echo none)"
