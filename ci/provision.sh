@@ -589,3 +589,6 @@ ln -sf /etc/systemd/system/apex-report.service \
 say "done"
 
 # end of provision.sh
+
+# the installer script the image installs is part of the image too: a change
+# to ci/apex-installer.sh is a change to what this build ships
