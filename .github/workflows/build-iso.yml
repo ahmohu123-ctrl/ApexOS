@@ -71,7 +71,7 @@ jobs:
           apt-ftparchive release . > Release
           # the one-command setup lives in the same branch, so it has to be
           # rewritten on every publish or the force-push would delete it
-          cp ci/apex-feed-setup.sh setup.sh
+          cp "$GITHUB_WORKSPACE/ci/apex-feed-setup.sh" setup.sh
           chmod +x setup.sh
           ls -l
           if [ -z "$FEED_KEY" ]; then
