@@ -429,21 +429,37 @@ chmod +x /tmp/apexcheck.sh
     time.sleep(2)
     made = sh_run("cd /tmp && rm -rf arctest && mkdir arctest && cd arctest && "
                   "printf 'first file\\n' > one.txt && printf 'second file\\n' > two.txt && "
-                  "7z a -y %s/test.7z one.txt two.txt >/dev/null && "
-                  "7z a -y -tzip %s/test.zip one.txt two.txt >/dev/null && "
+                  "7z a -y %s/arc7z.7z one.txt two.txt >/dev/null && "
+                  "7z a -y -tzip %s/arczip.zip one.txt two.txt >/dev/null && "
                   "ls -l %s | tail -5" % (DOWN, DOWN, DOWN), 90)
     notes["made"] = made
+    # a real .rar: RAR's own tool only exists as a trial on the test machine,
+    # so the archive is made here on the runner and handed to the guest over
+    # the QEMU gateway. What gets tested is the free stack extracting it.
     rar_ok = False
-    ser.write("sudo -n apt-get install -y rar >/tmp/rar-install.log 2>&1; "
-              "cd /tmp/arctest && rar a -idq %s/test.rar one.txt two.txt; echo APEX-RAR-$?\n" % DOWN)
-    if ser.wait_for("APEX-RAR-0", 240):
-        rar_ok = True
+    feed_dir = "/tmp/apexfeed"
+    os.makedirs(feed_dir, exist_ok=True)
+    subprocess.run(["sudo", "apt-get", "install", "-y", "rar"], capture_output=True)
+    subprocess.run(["bash", "-c",
+                    "cd %s && printf 'first file\\n' > one.txt && printf 'second file\\n' > two.txt "
+                    "&& rar a -idq arcar.rar one.txt two.txt" % feed_dir], capture_output=True)
+    if os.path.exists(os.path.join(feed_dir, "arcar.rar")):
+        server = subprocess.Popen([sys.executable, "-m", "http.server", "8099",
+                                   "--directory", feed_dir],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        ser.write(". /tmp/apexcheck.sh; dl http://10.0.2.2:8099/arcar.rar "
+                  "%s/arcar.rar >/tmp/apex-dl-rar.log 2>&1; echo APEX-RAR-$?\n" % DOWN)
+        if ser.wait_for("APEX-RAR-0", 180):
+            rar_ok = True
+        server.terminate()
     notes["rar_made"] = rar_ok
 
     extracted = {}
+    names = {"7z": "arc7z", "zip": "arczip", "rar": "arcar"}
     for kind in ("7z", "zip") + (("rar",) if rar_ok else ()):
-        out = sh_run("apex-archive-extract --here %s/test.%s 2>&1 | tail -3; "
-                     "echo ---; find /home/ahmed/Downloads/test -type f | sort" % (DOWN, kind), 120)
+        out = sh_run("apex-archive-extract --here %s/%s.%s 2>&1 | tail -3; "
+                     "echo ---; find /home/ahmed/Downloads/%s -type f | sort"
+                     % (DOWN, names[kind], kind, names[kind]), 120)
         extracted[kind] = out
     notes["extracted"] = extracted
     got = all("one.txt" in (extracted.get(k) or "") and "two.txt" in (extracted.get(k) or "")
@@ -453,7 +469,7 @@ chmod +x /tmp/apexcheck.sh
                                         for k, v in extracted.items()))
 
     # --- double-click the archive: the manager has to open ------------------
-    ser.write(XENV + "setsid xdg-open %s/test.7z >/tmp/apex-open-7z.log 2>&1 &\n" % DOWN)
+    ser.write(XENV + "setsid xdg-open %s/arc7z.7z >/tmp/apex-open-7z.log 2>&1 &\n" % DOWN)
     ok = wait_window(["file-roller", "File-roller", "org.gnome.FileRoller"], 90, "archive manager")
     record("double-click opens the archive manager", ok, "desktop-archive-manager")
     ser.write("pkill -f file-roller\n")
