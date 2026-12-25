@@ -105,6 +105,37 @@ def make_plymouth(pdir, mark_path):
     dt.arc(box, start=0, end=359.9, fill=(255, 255, 255, 28), width=RING_THICK)
     track_ring.save(os.path.join(pdir, "ring_track.png"))
 
+    # the picture behind the BIOS boot menu: live-build draws the distribution
+    # name into this file, so it is replaced with our own, not renamed
+    splash = Image.new("RGB", (640, 480), NAVY)
+    sd = ImageDraw.Draw(splash)
+    for y in range(480):
+        shade = int(10 + 10 * (y / 480.0))
+        sd.line([(0, y), (640, y)], fill=(shade, shade + 3, shade + 12))
+    mh = 150
+    mw = int(m.size[0] * mh / m.size[1])
+    small = m.resize((mw, mh), Image.LANCZOS)
+    splash.paste(small, (320 - mw // 2, 120), small)
+    face = None
+    for cand in (os.path.join(pdir, "..", "..", "..", "fonts", "truetype", "inter", "inter-700.ttf"),
+                 "/usr/share/fonts/truetype/inter/inter-700.ttf",
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
+        try:
+            face = ImageFont.truetype(os.path.normpath(cand), 46)
+            break
+        except Exception:
+            continue
+    if face is None:
+        face = ImageFont.load_default()
+    label = "ApexOS"
+    try:
+        tw = sd.textlength(label, font=face)
+    except Exception:
+        tw = 160
+    sd.text((320 - tw / 2, 290), label, font=face, fill=(240, 244, 255))
+    splash.save(os.path.join(pdir, "splash.png"))
+    print("boot menu splash: ok")
+
     # the script that turns it: no loops, no arithmetic tricks, just a step
     # counter and one line per frame, because the splash interpreter is tiny
     lines = []
