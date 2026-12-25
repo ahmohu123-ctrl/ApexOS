@@ -154,8 +154,19 @@ def recent_files(limit=2):
     return out
 
 
+def apply_direction():
+    """The bar, the card and the settings lay out left to right in English and
+    right to left in Arabic. Without this the direction follows whichever
+    translation catalogue gettext happens to find, which is how an English
+    desktop ended up mirrored with Arabic icon names."""
+    arabic = os.environ.get("LANG", "").startswith("ar")
+    Gtk.Widget.set_default_direction(
+        Gtk.TextDirection.RTL if arabic else Gtk.TextDirection.LTR)
+
+
 class Shell:
     def __init__(self):
+        apply_direction()
         self.screen = Gdk.Screen.get_default()
         self.W = self.screen.get_width()
         self.H = self.screen.get_height()
