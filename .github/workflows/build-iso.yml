@@ -53,6 +53,33 @@ jobs:
           '
           sudo chown -R "$(id -u):$(id -g)" .
 
+      - name: Publish the APEX feed
+        # The installed system reads this branch through apt, so a fix to the
+        # shell, the welcome or the update window reaches a machine that is
+        # already installed instead of needing a new ISO. The version carries
+        # the build number, so an installed image always has something newer to
+        # pull and the channel is provable on every build.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          sudo apt-get install -y apt-utils dpkg-dev >/dev/null
+          VER="$(cat ci/apex-version)+feed${{ github.run_number }}"
+          rm -rf /tmp/feed && mkdir -p /tmp/feed
+          bash ci/make-apex-deb.sh config/includes.chroot /tmp/feed "$VER"
+          cd /tmp/feed
+          apt-ftparchive packages . > Packages
+          gzip -kf Packages
+          apt-ftparchive release . > Release
+          ls -l
+          git init -q .
+          git config user.email "apex@localhost"
+          git config user.name "ApexOS"
+          git checkout -q -b apt-feed
+          git add -A
+          git commit -q -m "apex-desktop $VER"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apt-feed
+
       - name: ISO details
         run: |
           ls -lh live-image-amd64.hybrid.iso
