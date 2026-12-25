@@ -314,6 +314,8 @@ def main():
     proof_first = section(first, "proof file")
     print("proof file on first boot: %s" % proof_first, flush=True)
 
+    inspect_image("first-boot")
+
     print("\n=== phase 3: reboot the installed disk ===", flush=True)
     proc, mon, ser = boot_installed("installed-second-boot")
     if ser is None:
@@ -322,6 +324,8 @@ def main():
     second = ser.text
     (WORK / "second-boot.log").write_text(second[-20000:])
     stop(proc, mon)
+
+    inspect_image("second-boot")
 
     proof_second = section(second, "proof file")
     pieces = section(second, "installed pieces")
