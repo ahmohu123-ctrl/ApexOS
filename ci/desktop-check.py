@@ -346,6 +346,8 @@ def main():
     checks = []
     notes = {}
 
+    XENV = "export DISPLAY=:0 XAUTHORITY=/home/ahmed/.Xauthority; "
+
     def sh_run(cmd, wait=40):
         """Run one command on the machine and give back what it printed."""
         tag = "APEXOUT%d" % int(time.time() * 1000 % 1000000)
@@ -361,8 +363,8 @@ def main():
 
     def win_count(classes):
         expr = " + ".join(
-            "$(DISPLAY=:0 xdotool search --class %s 2>/dev/null | wc -l)" % c for c in classes)
-        out = sh_run("echo $(( %s ))" % expr, 30)
+            "$(xdotool search --class %s 2>/dev/null | wc -l)" % c for c in classes)
+        out = sh_run(XENV + "echo $(( %s ))" % expr, 30)
         for line in reversed(out.splitlines()):
             line = line.strip()
             if line.isdigit():
@@ -451,7 +453,7 @@ chmod +x /tmp/apexcheck.sh
                                         for k, v in extracted.items()))
 
     # --- double-click the archive: the manager has to open ------------------
-    ser.write("DISPLAY=:0 setsid xdg-open %s/test.7z >/tmp/apex-open-7z.log 2>&1 &\n" % DOWN)
+    ser.write(XENV + "setsid xdg-open %s/test.7z >/tmp/apex-open-7z.log 2>&1 &\n" % DOWN)
     ok = wait_window(["file-roller", "File-roller", "org.gnome.FileRoller"], 90, "archive manager")
     record("double-click opens the archive manager", ok, "desktop-archive-manager")
     ser.write("pkill -f file-roller\n")
@@ -463,7 +465,7 @@ chmod +x /tmp/apexcheck.sh
     dl1 = ser.wait_for("APEX-DL-1-0", 300)
     notes["download_installer"] = dl1
     if dl1:
-        ser.write("DISPLAY=:0 setsid xdg-open %s/7z-installer.exe >/tmp/apex-exe.log 2>&1 &\n" % DOWN)
+        ser.write(XENV + "setsid xdg-open %s/7z-installer.exe >/tmp/apex-exe.log 2>&1 &\n" % DOWN)
         ok = wait_window(["wine", "Wine", "7z"], 180, "wine installer")
         time.sleep(6)
         mon.shot("desktop-exe-installer")
@@ -475,7 +477,7 @@ chmod +x /tmp/apexcheck.sh
         record("an installer .exe runs and installs",
                "7zFM.exe" in installed, "desktop-exe-installed", installed.strip()[:80])
         if "7zFM.exe" in installed:
-            ser.write("DISPLAY=:0 setsid /usr/local/bin/apex-wine-run "
+            ser.write(XENV + "setsid /usr/local/bin/apex-wine-run "
                       "'/home/ahmed/.wine/drive_c/Program Files/7-Zip/7zFM.exe' "
                       ">/tmp/apex-7zfm.log 2>&1 &\n")
             ok = wait_window(["7zFM", "7-Zip"], 180, "installed program")
@@ -498,12 +500,12 @@ chmod +x /tmp/apexcheck.sh
                 exe = line.strip()
         record("a downloaded game archive extracts", bool(exe), "desktop-game-extracted", exe[-60:])
         if exe:
-            ser.write("DISPLAY=:0 setsid /usr/local/bin/apex-wine-run '%s' >/tmp/apex-game.log 2>&1 &\n" % exe)
+            ser.write(XENV + "setsid /usr/local/bin/apex-wine-run '%s' >/tmp/apex-game.log 2>&1 &\n" % exe)
             ok = wait_window(["wine", "Wine", "doukutsu", "Doukutsu", "Cave"], 240, "the game")
             record("the game runs under Wine", ok, "desktop-game-running")
 
     # --- the surfaces he will touch ----------------------------------------
-    ser.write("DISPLAY=:0 setsid /usr/local/bin/apex-settings >/tmp/apex-settings-check.log 2>&1 &\n")
+    ser.write(XENV + "setsid /usr/local/bin/apex-settings >/tmp/apex-settings-check.log 2>&1 &\n")
     record("Settings opens", wait_window(["apex-settings"], 90, "settings"), "desktop-settings")
     auto = sh_run("grep -h '^autologin-user=' /etc/lightdm/lightdm.conf "
                   "/etc/lightdm/lightdm.conf.d/*.conf 2>/dev/null | head -2", 30)
@@ -511,7 +513,7 @@ chmod +x /tmp/apexcheck.sh
     ser.write("pkill -f /usr/local/bin/apex-settings\n")
     time.sleep(3)
 
-    ser.write("DISPLAY=:0 setsid gtk-launch brave-browser >/tmp/apex-brave-check.log 2>&1 &\n")
+    ser.write(XENV + "setsid gtk-launch brave-browser >/tmp/apex-brave-check.log 2>&1 &\n")
     record("Brave opens", wait_window(["brave", "Brave", "brave-browser", "Brave-browser"], 240, "brave"),
            "desktop-brave")
     ser.write("pkill -f brave-browser\n")
@@ -524,6 +526,26 @@ chmod +x /tmp/apexcheck.sh
 
     mon.key("meta_l", "u")
     record("the update window opens", wait_window(["apex-update"], 90, "update window"), "desktop-update")
+    ser.write("pkill -f /usr/local/bin/apex-update\n")
+    time.sleep(3)
+
+    # --- the promise that matters: a fix reaches an installed machine -------
+    # The image ships apex-desktop at the plain version; the feed publishes the
+    # same tree with the build number on it, so the update path has something
+    # genuinely newer to install. This is the loop, run on an installed system.
+    before = sh_run("dpkg-query -W -f='${Version}' apex-desktop 2>/dev/null", 30)
+    ser.write("sudo -n /usr/local/bin/apex-update-run >/tmp/apex-update-check.log 2>&1; "
+              "echo APEX-UPD-$?\n")
+    upgraded = ser.wait_for("APEX-UPD-0", 900)
+    after = sh_run("dpkg-query -W -f='${Version}' apex-desktop 2>/dev/null", 30)
+    notes["feed"] = {"before": before, "after": after, "run_ok": upgraded}
+    record("the update window upgrades ApexOS itself",
+           upgraded and "+feed" in after and after.strip() != before.strip(),
+           None, "%s -> %s" % (before.strip(), after.strip()))
+    ser.write(XENV + "setsid /usr/local/bin/apex-update >/tmp/apex-update2.log 2>&1 &\n")
+    wait_window(["apex-update"], 60, "update window after the upgrade")
+    time.sleep(8)
+    mon.shot("desktop-feed-upgrade")
     ser.write("pkill -f /usr/local/bin/apex-update\n")
     time.sleep(3)
 
@@ -542,7 +564,7 @@ chmod +x /tmp/apexcheck.sh
            uu.splitlines()[0] if uu else "")
 
     # --- the graphical installer window ------------------------------------
-    ser.write("DISPLAY=:0 setsid /usr/local/bin/apex-install >/tmp/apex-install-gui.log 2>&1 &\n")
+    ser.write(XENV + "setsid /usr/local/bin/apex-install >/tmp/apex-install-gui.log 2>&1 &\n")
     record("the graphical installer opens", wait_window(["apex-install"], 90, "installer"), "desktop-installer")
     ser.write("pkill -f /usr/local/bin/apex-install\n")
 
