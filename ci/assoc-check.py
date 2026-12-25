@@ -286,7 +286,10 @@ def main():
     time.sleep(6)
 
     # the live session runs as the live user, not the installed account
-    XENV = "export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority; "
+    # XDG_CURRENT_DESKTOP matters: without it xdg-open takes its generic path
+    # and falls back to the browser instead of the mime default
+    XENV = ("export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority "
+            "XDG_CURRENT_DESKTOP=XFCE; ")
     checks = []
     notes = {}
 
@@ -310,6 +313,21 @@ def main():
             if line.strip().isdigit():
                 return int(line.strip())
         return -1
+
+    # one small helper on the machine: ask Gio for the default application of
+    # the file and launch it. That is the call a Thunar double-click makes.
+    ser.write("cat > /tmp/apex-open.py <<'PYEOF'\n"
+              "import sys\n"
+              "from gi.repository import Gio\n"
+              "Gio.AppInfo.launch_default_for_uri('file://' + sys.argv[1], None)\n"
+              "PYEOF\n")
+    time.sleep(2)
+    ser.pump()
+
+    def open_file(path):
+        log = "/tmp/apex-open-%s.log" % os.path.basename(path)
+        ser.write(XENV + "setsid python3 /tmp/apex-open.py '%s' >%s 2>&1 &\n" % (path, log))
+        return log
 
     def window_names():
         out = sh_run(XENV + "for w in $(xdotool search --name . 2>/dev/null); do "
@@ -410,7 +428,7 @@ def main():
                           ("arcar.rar", ["file-roller", "File-roller", "org.gnome.FileRoller"])):
         if name.endswith(".rar") and not rar_ok:
             continue
-        ser.write(XENV + "setsid gio open %s/%s >/tmp/apex-open-%s.log 2>&1 &\n" % (DOWN, name, name))
+        open_file("%s/%s" % (DOWN, name))
         ok = wait_named([name, "archive manager"], 90, "opening %s" % name)
         applog = sh_run("tail -4 /tmp/apex-open-%s.log 2>/dev/null" % name, 20)
         notes["open_%s_log" % name] = applog
@@ -423,7 +441,7 @@ def main():
     ser.write("python3 -c \"import urllib.request;urllib.request.urlretrieve("
               "'https://www.7-zip.org/a/7z2408-x64.exe','%s/7z-installer.exe')\"; echo APEX-EXE-$?\n" % DOWN)
     if ser.wait_for("APEX-EXE-0", 300):
-        ser.write(XENV + "setsid gio open %s/7z-installer.exe >/tmp/apex-open-exe.log 2>&1 &\n" % DOWN)
+        open_file("%s/7z-installer.exe" % DOWN)
         ok = wait_named(["7-zip", "wine"], 180, "opening the .exe")
         record("opening a .exe lands in Wine", ok, "assoc-exe")
     else:
