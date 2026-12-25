@@ -575,6 +575,17 @@ if [ -f "$INC/etc/xdg/mimeapps.list" ]; then
 application/x-ms-dos-executable=apex-wine-run.desktop
 application/x-msdownload=apex-wine-run.desktop
 application/vnd.microsoft.portable-executable=apex-wine-run.desktop
+application/zip=org.gnome.FileRoller.desktop
+application/x-7z-compressed=org.gnome.FileRoller.desktop
+application/vnd.rar=org.gnome.FileRoller.desktop
+application/x-rar=org.gnome.FileRoller.desktop
+application/x-rar-compressed=org.gnome.FileRoller.desktop
+application/x-tar=org.gnome.FileRoller.desktop
+application/gzip=org.gnome.FileRoller.desktop
+application/x-compressed-tar=org.gnome.FileRoller.desktop
+application/x-bzip2=org.gnome.FileRoller.desktop
+application/x-xz=org.gnome.FileRoller.desktop
+application/zstd=org.gnome.FileRoller.desktop
 MIME
 else
   cat > "$INC/etc/xdg/mimeapps.list" <<'MIME'
@@ -582,8 +593,224 @@ else
 application/x-ms-dos-executable=apex-wine-run.desktop
 application/x-msdownload=apex-wine-run.desktop
 application/vnd.microsoft.portable-executable=apex-wine-run.desktop
+application/zip=org.gnome.FileRoller.desktop
+application/x-7z-compressed=org.gnome.FileRoller.desktop
+application/vnd.rar=org.gnome.FileRoller.desktop
+application/x-rar=org.gnome.FileRoller.desktop
+application/x-rar-compressed=org.gnome.FileRoller.desktop
+application/x-tar=org.gnome.FileRoller.desktop
+application/gzip=org.gnome.FileRoller.desktop
+application/x-compressed-tar=org.gnome.FileRoller.desktop
+application/x-bzip2=org.gnome.FileRoller.desktop
+application/x-xz=org.gnome.FileRoller.desktop
+application/zstd=org.gnome.FileRoller.desktop
 MIME
 fi
+
+# --- archives: a free extractor that opens on a double-click --------------
+# zip, rar and 7z all have to open in the archive manager, and the right-click
+# menu has to carry the actions he is used to from Windows.
+say "wiring the archive manager and the file menu"
+cat > "$INC/usr/local/bin/apex-archive-extract" <<'EXTRACT'
+#!/bin/sh
+# Extract an archive: "here", or into a folder the user picks.
+# Free tools only: p7zip reads zip, 7z and rar; unar covers RAR5; tar covers
+# the tarballs.
+set -u
+mode="${1:---here}"
+file="${2:-}"
+[ -n "$file" ] || { echo "usage: apex-archive-extract [--here|--to] <archive>" >&2; exit 2; }
+[ -e "$file" ] || { echo "no such archive: $file" >&2; exit 2; }
+file="$(readlink -f "$file")"
+case "$mode" in
+  --here) out="$(dirname "$file")" ;;
+  --to)
+    out="$(zenity --file-selection --directory --title='Extract to folder' 2>/dev/null)" || exit 0
+    [ -n "$out" ] || exit 0
+    ;;
+  *) out="$mode" ;;
+esac
+name="$(basename "$file")"
+# into a folder named after the archive, the way Windows tools do it
+target="$out/${name%.*}"
+mkdir -p "$target" 2>/dev/null || true
+lower="$(printf '%s' "$name" | tr 'A-Z' 'a-z')"
+log=/tmp/apex-extract.log
+ok=0
+case "$lower" in
+  *.tar.gz|*.tgz|*.tar.bz2|*.tar.xz|*.tar.zst|*.tar)
+    tar -xf "$file" -C "$target" >>"$log" 2>&1 && ok=1 ;;
+esac
+if [ "$ok" -eq 0 ] && command -v 7z >/dev/null 2>&1; then
+  7z x -y -o"$target" "$file" >>"$log" 2>&1 && ok=1
+fi
+if [ "$ok" -eq 0 ] && command -v unar >/dev/null 2>&1; then
+  unar -q -o "$target" "$file" >>"$log" 2>&1 && ok=1
+fi
+if [ "$ok" -eq 0 ] && command -v unrar >/dev/null 2>&1; then
+  unrar x -o+ "$file" "$target/" >>"$log" 2>&1 && ok=1
+fi
+count=$(find "$target" -mindepth 1 2>/dev/null | wc -l)
+if [ "$ok" -eq 1 ] && [ "$count" -gt 0 ]; then
+  notify-send "Extracted" "$name -> $target ($count items)" 2>/dev/null || true
+  echo "extracted $count items to $target"
+  exit 0
+fi
+zenity --error --text="Could not extract $name. The log is $log." 2>/dev/null || true
+echo "extract failed, see $log" >&2
+exit 1
+EXTRACT
+chmod 0755 "$INC/usr/local/bin/apex-archive-extract"
+
+cat > "$INC/usr/local/bin/apex-archive-compress" <<'COMPRESS'
+#!/bin/sh
+# Make an archive out of the selected files, with a name the user types.
+set -u
+[ "$#" -gt 0 ] || { echo "usage: apex-archive-compress <files...>" >&2; exit 2; }
+base="$(dirname "$(readlink -f "$1")")"
+name="$(zenity --entry --title='Compress' --text='Archive name (without extension):' \
+        --entry-text="archive-$(date +%Y%m%d-%H%M)")" || exit 0
+[ -n "$name" ] || exit 0
+out="$base/$name.7z"
+command -v 7z >/dev/null 2>&1 || { zenity --error --text='7z is not installed.'; exit 1; }
+7z a -y "$out" "$@" >>/tmp/apex-compress.log 2>&1 && \
+  notify-send "Compressed" "$out" 2>/dev/null || \
+  zenity --error --text="Could not create $out"
+COMPRESS
+chmod 0755 "$INC/usr/local/bin/apex-archive-compress"
+
+cat > "$INC/usr/local/bin/apex-copy-path" <<'COPYPATH'
+#!/bin/sh
+# Put the path of what is selected on the clipboard.
+set -u
+[ "$#" -gt 0 ] || exit 2
+text=$(printf '%s\n' "$@")
+if command -v xclip >/dev/null 2>&1; then
+  printf '%s' "$text" | xclip -selection clipboard
+elif command -v xsel >/dev/null 2>&1; then
+  printf '%s' "$text" | xsel --clipboard --input
+fi
+notify-send "Copied path" "$text" 2>/dev/null || true
+COPYPATH
+chmod 0755 "$INC/usr/local/bin/apex-copy-path"
+
+cat > "$INC/usr/local/bin/apex-file-transfer" <<'TRANSFER'
+#!/bin/sh
+# Copy or move what is selected into a folder the user picks.
+set -u
+mode="${1:-copy}"; shift || true
+[ "$#" -gt 0 ] || exit 2
+dest="$(zenity --file-selection --directory --title="$([ "$mode" = move ] && echo 'Move to folder' || echo 'Copy to folder')" 2>/dev/null)" || exit 0
+[ -n "$dest" ] || exit 0
+rc=0
+for f in "$@"; do
+  if [ "$mode" = move ]; then
+    mv -f -- "$f" "$dest/" || rc=1
+  else
+    cp -a -- "$f" "$dest/" || rc=1
+  fi
+done
+[ "$rc" -eq 0 ] && notify-send "Done" "$([ "$mode" = move ] && echo Moved || echo Copied) to $dest" 2>/dev/null || \
+  zenity --error --text="Some files could not be $mode" 2>/dev/null || true
+exit "$rc"
+TRANSFER
+chmod 0755 "$INC/usr/local/bin/apex-file-transfer"
+
+# --- the right-click menu he expects --------------------------------------
+# Thunar reads uca.xml per user; the copy in /etc/xdg is the one Thunar falls
+# back to, and the copy in skel is what a new account gets.
+mkdir -p "$INC/etc/xdg/Thunar" "$INC/etc/skel/.config/Thunar"
+cat > "$INC/etc/xdg/Thunar/uca.xml" <<'UCA'
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>package-x-generic</icon>
+	<name>Extract here</name>
+	<unique-id>apex-extract-here</unique-id>
+	<command>apex-archive-extract --here %f</command>
+	<description>Extract this archive into this folder</description>
+	<patterns>*.zip;*.rar;*.7z;*.tar;*.tar.gz;*.tgz;*.tar.bz2;*.tbz2;*.tar.xz;*.txz;*.gz;*.bz2;*.xz;*.zst</patterns>
+	<other-files/>
+</action>
+<action>
+	<icon>folder-new</icon>
+	<name>Extract to...</name>
+	<unique-id>apex-extract-to</unique-id>
+	<command>apex-archive-extract --to %f</command>
+	<description>Extract this archive into a folder you pick</description>
+	<patterns>*.zip;*.rar;*.7z;*.tar;*.tar.gz;*.tgz;*.tar.bz2;*.tbz2;*.tar.xz;*.txz;*.gz;*.bz2;*.xz;*.zst</patterns>
+	<other-files/>
+</action>
+<action>
+	<icon>package-x-generic</icon>
+	<name>Compress...</name>
+	<unique-id>apex-compress</unique-id>
+	<command>apex-archive-compress %F</command>
+	<description>Make a 7z archive out of the selection</description>
+	<patterns>*</patterns>
+	<directories/>
+	<other-files/>
+</action>
+<action>
+	<icon>wine</icon>
+	<name>Run with Wine</name>
+	<unique-id>apex-run-wine</unique-id>
+	<command>apex-wine-run %f</command>
+	<description>Run this Windows program with Wine</description>
+	<patterns>*.exe;*.msi</patterns>
+	<other-files/>
+</action>
+<action>
+	<icon>wine</icon>
+	<name>Open with Wine</name>
+	<unique-id>apex-open-wine</unique-id>
+	<command>apex-wine-run %f</command>
+	<description>Open this Windows program with Wine</description>
+	<patterns>*.exe;*.msi;*.bat;*.cmd</patterns>
+	<other-files/>
+</action>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open in Terminal</name>
+	<unique-id>apex-open-terminal</unique-id>
+	<command>exo-open --working-directory %f --launch TerminalEmulator</command>
+	<description>Open a terminal in this folder</description>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>edit-copy</icon>
+	<name>Copy path</name>
+	<unique-id>apex-copy-path</unique-id>
+	<command>apex-copy-path %F</command>
+	<description>Put the full path on the clipboard</description>
+	<patterns>*</patterns>
+	<directories/>
+	<other-files/>
+</action>
+<action>
+	<icon>edit-copy</icon>
+	<name>Copy to...</name>
+	<unique-id>apex-copy-to</unique-id>
+	<command>apex-file-transfer copy %F</command>
+	<description>Copy the selection into a folder you pick</description>
+	<patterns>*</patterns>
+	<directories/>
+	<other-files/>
+</action>
+<action>
+	<icon>edit-cut</icon>
+	<name>Move to...</name>
+	<unique-id>apex-move-to</unique-id>
+	<command>apex-file-transfer move %F</command>
+	<description>Move the selection into a folder you pick</description>
+	<patterns>*</patterns>
+	<directories/>
+	<other-files/>
+</action>
+</actions>
+UCA
+cp "$INC/etc/xdg/Thunar/uca.xml" "$INC/etc/skel/.config/Thunar/uca.xml"
 
 # --- the APEX package: what makes an installed system updatable -----------
 # The scripts above are installed twice on purpose: once as plain files, so the
