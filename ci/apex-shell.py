@@ -274,6 +274,21 @@ class Shell:
         #chip-name {{ color: {FG}; font-family: Carlito, Noto Sans; font-size: {self.s(10)}px; }}
         #chip-host {{ color: {FG_DIM}; font-family: Carlito, Noto Sans; font-size: {self.s(8)}px; }}
         #power {{ color: {FG_DIM}; font-size: {self.s(13)}px; }}
+        #session {{
+            background-color: rgba(13, 16, 24, 0.97);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: {self.s(12)}px;
+        }}
+        #session-head {{ color: {FG}; font-family: Carlito, Noto Sans Arabic, Noto Sans;
+            font-size: {self.s(14)}px; font-weight: bold; }}
+        #session-sub {{ color: {FG_DIM}; font-family: Carlito, Noto Sans Arabic, Noto Sans;
+            font-size: {self.s(10)}px; }}
+        #session-row {{ color: {FG}; font-family: Carlito, Noto Sans Arabic, Noto Sans;
+            font-size: {self.s(12)}px; }}
+        button.session-item {{ background-image: none; background-color: transparent;
+            border: none; box-shadow: none; padding: {self.s(8)}px {self.s(10)}px;
+            border-radius: {self.s(8)}px; }}
+        button.session-item:hover {{ background-color: rgba(255,255,255,0.09); }}
         #desktop-label {{
             color: #ffffff;
             font-family: Carlito, Noto Sans Arabic, Noto Sans;
@@ -390,15 +405,36 @@ class Shell:
             cell.pack_start(text, False, False, 0)
             holder.add(cell)
             holder.connect("button-release-event",
-                           lambda w, ev, t=target: self.open_desktop(t, ev))
+                           lambda w, ev, t=target, c=cell: self.open_desktop(t, ev, c))
             self.icon_box.pack_start(holder, False, False, 0)
         self.icon_box.show_all()
 
-    def open_desktop(self, target, event=None):
-        if event is not None and event.button != 1:
+    def open_desktop(self, target, event=None, cell=None):
+        """A double-click opens the item, as in Windows. The icon reacts at
+        once: it dims, a small spinner appears beside it, and the spinner stays
+        until the program's window is actually up."""
+        if event is None:
             return False
-        if event is not None and event.type != Gdk.EventType._2BUTTON_PRESS:
+        if event.button != 1:
             return False
+        if event.type != Gdk.EventType._2BUTTON_PRESS:
+            # a single click still answers, so the icon never feels dead
+            if cell is not None:
+                cell.set_opacity(0.75)
+                GLib.timeout_add(140, lambda: (cell.set_opacity(1.0), False)[1])
+            return False
+        spinner = None
+        if cell is not None:
+            cell.set_opacity(0.55)
+            try:
+                spinner = Gtk.Spinner()
+                spinner.set_size_request(self.s(16), self.s(16))
+                cell.pack_start(spinner, False, False, 0)
+                spinner.show()
+                spinner.start()
+            except Exception as exc:
+                print("desktop spinner: %s" % exc, flush=True)
+        before = self.window_count()
         try:
             if target.startswith("trash:"):
                 self.launch("thunar trash:///")
@@ -408,7 +444,39 @@ class Shell:
                 self.launch("xdg-open %s" % target)
         except Exception as exc:
             print("desktop icon failed: %s" % exc, flush=True)
+        self.wait_for_window(before, cell, spinner, 0)
         return True
+
+    def window_count(self):
+        try:
+            out = subprocess.run(["xdotool", "search", "--name", "."],
+                                 capture_output=True, text=True, timeout=5)
+            return len([l for l in out.stdout.splitlines() if l.strip()])
+        except Exception:
+            return 0
+
+    def wait_for_window(self, before, cell, spinner, step):
+        """Poll a few times a second until something new is on screen, then put
+        the icon back. Never more than twenty seconds."""
+        if step > 50:
+            self.finish_desktop_busy(cell, spinner)
+            return False
+        if self.window_count() > before:
+            GLib.timeout_add(400, lambda: (self.finish_desktop_busy(cell, spinner), False)[1])
+            return False
+        GLib.timeout_add(400, self.wait_for_window, before, cell, spinner, step + 1)
+        return False
+
+    def finish_desktop_busy(self, cell, spinner):
+        if spinner is not None:
+            try:
+                spinner.stop()
+                spinner.destroy()
+            except Exception:
+                pass
+        if cell is not None:
+            cell.set_opacity(1.0)
+        return False
 
     def present(self):
         for win in self.windows:
@@ -593,23 +661,55 @@ class Shell:
         return row
 
     def session_menu(self):
-        """Log out, restart or shut down: three buttons that all work."""
+        """Log out, restart or shut down, from the APEX mark. One menu at a
+        time, and it closes itself when a row is picked or the focus moves
+        away, so it can never sit on the screen by accident."""
+        old = getattr(self, "session_win", None)
+        if old is not None:
+            try:
+                old.destroy()
+            except Exception:
+                pass
+            self.session_win = None
+            return None
         win = Gtk.Window(type=Gtk.WindowType.POPUP)
         win.set_decorated(False)
         win.set_keep_above(True)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        box.set_border_width(self.s(8))
+        win.set_name("session")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.s(2))
+        box.set_border_width(self.s(10))
         win.add(box)
-        for text, argv in (("Log out", ["xfce4-session-logout", "--logout"]),
-                           ("Restart", ["systemctl", "reboot"]),
-                           ("Shut down", ["systemctl", "poweroff"])):
-            b = Gtk.Button(label=text)
+        head = Gtk.Label(label="ApexOS")
+        head.set_name("session-head")
+        head.set_xalign(0)
+        box.pack_start(head, False, False, self.s(2))
+        who = Gtk.Label(label="Signed in as %s" % (os.environ.get("USER") or "ahmed"))
+        who.set_name("session-sub")
+        who.set_xalign(0)
+        box.pack_start(who, False, False, self.s(8))
+        rows = (("Log out", "system-log-out", ["xfce4-session-logout", "--logout"]),
+                ("Restart", "system-reboot", ["systemctl", "reboot"]),
+                ("Shut down", "system-shutdown", ["systemctl", "poweroff"]))
+        for text, icon, argv in rows:
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=self.s(10))
+            img = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.MENU)
+            img.set_pixel_size(self.s(18))
+            lab = Gtk.Label(label=text)
+            lab.set_name("session-row")
+            lab.set_xalign(0)
+            row.pack_start(img, False, False, 0)
+            row.pack_start(lab, True, True, 0)
+            b = Gtk.Button()
             b.set_relief(Gtk.ReliefStyle.NONE)
-            b.get_style_context().add_class("tile")
-            b.connect("clicked", lambda _b, a=argv: (win.destroy(), subprocess.Popen(a, start_new_session=True)))
+            b.get_style_context().add_class("session-item")
+            b.add(row)
+            b.connect("clicked", lambda _b, a=argv: (win.destroy(), setattr(self, "session_win", None),
+                                                     subprocess.Popen(a, start_new_session=True)))
             box.pack_start(b, False, False, 0)
+        win.connect("focus-out-event", lambda *_: (win.destroy(), setattr(self, "session_win", None), False)[2])
         win.show_all()
-        win.move(self.s(12), self.H - self.s(120))
+        win.move(self.s(12), self.H - self.s(210))
+        self.session_win = win
         return win
 
     # --- bottom bar: full width, 42 px tall, flush to the bottom ---
@@ -703,6 +803,9 @@ class Shell:
         holder.add(image)
         if cmd is not None and present:
             holder.connect("button-release-event", lambda *_: self.activate_or_launch(cmd, klass))
+        else:
+            # the APEX mark is not decoration: it is the session button
+            holder.connect("button-release-event", lambda *_: self.session_menu())
         # a gentle hover: the tile lifts a few pixels over ~120 ms
         def enter(*_):
             self.animate(image, base, base + self.s(3))
@@ -840,6 +943,21 @@ class Shell:
         else:
             win.show_all()
             win.present()
+
+    def busy(self, on=True):
+        """A watch cursor on the shell while a launch is in flight: a click that
+        takes a moment has to show that it was taken."""
+        try:
+            window = self.windows[1] if len(self.windows) > 1 else self.windows[0]
+            gdk_window = window.get_window()
+            if gdk_window is None:
+                return
+            from gi.repository import Gdk as _Gdk
+            cursor = _Gdk.Cursor.new_from_name(
+                _Gdk.Display.get_default(), "watch" if on else "default")
+            gdk_window.set_cursor(cursor)
+        except Exception as exc:
+            print("busy cursor: %s" % exc, flush=True)
 
     def activate_or_launch(self, cmd, klass):
         """Bring the app's window back if it is running (including minimised),
