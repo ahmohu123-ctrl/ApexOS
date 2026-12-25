@@ -357,6 +357,48 @@ EOF
 install -m 0755 "$ROOT/ci/apex-update.py" "$INC/usr/local/bin/apex-update"
 install -m 0755 "$ROOT/ci/apex-update-run.sh" "$INC/usr/local/bin/apex-update-run"
 install -m 0755 "$ROOT/ci/apex-autologin.sh" "$INC/usr/local/bin/apex-autologin"
+
+# --- the welcome on the first boot of an installed system -------------------
+say "installing the first-run welcome"
+install -m 0755 "$ROOT/ci/apex-oobe.py" "$INC/usr/local/bin/apex-oobe"
+install -m 0755 "$ROOT/ci/apex-lang.sh" "$INC/usr/local/bin/apex-lang"
+mkdir -p "$INC/usr/share/sounds/apex" "$INC/etc/xdg/autostart"
+# the chime the welcome opens with, written from maths so no sound is licensed
+python3 - "$INC/usr/share/sounds/apex/chime.wav" <<'PYCHIME'
+import math, struct, sys, wave
+rate = 44100
+notes = [(784.0, 0.55, 0.42), (1046.5, 0.9, 0.36), (1318.5, 1.25, 0.20)]
+total = int(rate * 1.5)
+buf = [0.0] * total
+for freq, start, gain in notes:
+    begin = int(rate * start * 0.35)
+    length = int(rate * 0.85)
+    for i in range(length):
+        if begin + i >= total:
+            break
+        env = math.exp(-4.2 * i / length)
+        # a sine plus its octave, so it reads as a soft chime and not a beep
+        buf[begin + i] += gain * env * (math.sin(2 * math.pi * freq * i / rate)
+                                        + 0.32 * math.sin(4 * math.pi * freq * i / rate))
+peak = max(1e-9, max(abs(v) for v in buf))
+data = b"".join(struct.pack("<h", int(30000 * v / peak)) for v in buf)
+with wave.open(sys.argv[1], "wb") as fh:
+    fh.setnchannels(1)
+    fh.setsampwidth(2)
+    fh.setframerate(rate)
+    fh.writeframes(data)
+PYCHIME
+chmod 0644 "$INC/usr/share/sounds/apex/chime.wav"
+cat > "$INC/etc/xdg/autostart/apex-oobe.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=APEX Welcome
+Comment=First-run setup: the greeting, the language, the network
+Exec=/usr/local/bin/apex-oobe
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+EOF
 cat > "$INC/usr/share/applications/apex-update.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
@@ -499,6 +541,9 @@ sleep 25
   pgrep -a -f 'xfwm4|xfdesktop|picom|apex-shell|xfce4-session|Xorg' || true
   echo "--- running services ---"
   systemctl list-units --type=service --state=running --no-pager --no-legend | awk '{print $1}'
+  echo "--- welcome ---"
+  ls -l /usr/local/bin/apex-oobe 2>/dev/null || echo "welcome: missing"
+  [ -f /home/apex/.config/apex-oobe.done ] && echo "welcome: already done" || echo "welcome: will run on this login"
   echo "--- shell ---"
   ls -l /usr/local/bin/apex-shell /usr/local/bin/apex-session-start 2>&1 | head -4
   echo "--- session trace ---"
