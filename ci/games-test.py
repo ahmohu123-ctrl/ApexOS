@@ -304,15 +304,24 @@ def main():
     time.sleep(12)
     mon.shot("games-desktop")
 
+    # a fresh install opens on the welcome, and the welcome swallows keys:
+    # walk it first, the way a person would, or everything after lands in it
+    print("\n=== walk the first-run welcome ===", flush=True)
+    for _ in range(7):
+        mon.key("ret")
+        time.sleep(3)
+    time.sleep(8)
+    mon.shot("games-after-welcome")
+
     print("\n=== open the update window (Super+U) ===", flush=True)
     mon.key("meta_l", "u")
-    time.sleep(10)
+    time.sleep(12)
     mon.shot("games-update-window")
 
     print("\n=== Enter: install the Games entry ===", flush=True)
-    mon.key("ret")
     began = time.time()
     done = False
+    attempts = 0
     while time.time() - began < GAMES_DEADLINE:
         ser.pump()
         if "APEX-GAMES-DONE" in ser.text:
@@ -320,6 +329,14 @@ def main():
             break
         if "APEX-GAMES-FAILED" in ser.text:
             break
+        if "APEX-GAMES:" not in ser.text and attempts < 4:
+            # the button did not take the key: press again rather than wait out
+            # the whole deadline on a window that never started
+            mon.key("ret")
+            attempts += 1
+            print("Enter again (%d) - no installer output yet" % attempts, flush=True)
+            time.sleep(20)
+            continue
         if int(time.time() - began) % 60 < 2:
             print("games install... %ds" % int(time.time() - began), flush=True)
         time.sleep(3)
