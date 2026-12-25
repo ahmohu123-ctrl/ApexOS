@@ -4,6 +4,12 @@ name: assoc-check
 # the system says the handler is for .exe, .zip, .rar and .7z - and whether
 # opening one really launches the right program. Minutes, not half an hour.
 on:
+  # a push to this file runs it: the Run workflow button in the web UI did not
+  # take, and a trigger that reliably fires beats a button that silently does not
+  push:
+    paths:
+      - '.github/workflows/assoc-check.yml'
+      - 'ci/assoc-check.py'
   workflow_dispatch:
     inputs:
       run_id:
