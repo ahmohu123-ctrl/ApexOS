@@ -140,6 +140,31 @@ class Serial:
         return False
 
 
+def idle_numbers(text):
+    """Pull the idle memory and disk readings out of the report the installed
+    system writes on this boot (apex-report.sh runs 25s after the desktop, with
+    nothing else open)."""
+    import re
+    i = text.rfind("APEX-REPORT-BEGIN")
+    block = text[i:] if i >= 0 else text
+    out = {}
+    m = re.search(r"--- free -m ---\n[^\n]*\nMem:\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)", block)
+    if m:
+        out["mem_total_mb"] = int(m.group(1))
+        out["mem_used_mb"] = int(m.group(2))
+        out["mem_free_mb"] = int(m.group(3))
+        out["mem_available_mb"] = int(m.group(6))
+    m = re.search(r"--- disk ---\n(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\d+)%\s+(\S+)", block)
+    if m:
+        out["root_device"] = m.group(1)
+        out["disk_total"] = m.group(2)
+        out["disk_used"] = m.group(3)
+        out["disk_free"] = m.group(4)
+        out["disk_used_pct"] = int(m.group(5))
+        out["root_mount"] = m.group(6)
+    return out
+
+
 def qemu_cmd(stick=None, disk=None, net=False):
     accel = "kvm" if os.path.exists("/dev/kvm") and os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg,thread=multi"
     cmd = [
@@ -304,6 +329,10 @@ def main():
     time.sleep(12)
     mon.shot("games-desktop")
 
+    idle = idle_numbers(ser.text)
+    print("\n=== idle numbers from inside the installed system ===", flush=True)
+    print(json.dumps(idle, indent=2), flush=True)
+
     # a fresh install opens on the welcome, and the welcome swallows keys:
     # walk it first, the way a person would, or everything after lands in it
     print("\n=== walk the first-run welcome ===", flush=True)
@@ -385,6 +414,7 @@ def main():
         "games_seconds": int(began - began),
         "steam_started_after": int(time.time() - began),
         "serial_marker": "APEX-GAMES-DONE" in ser.text,
+        "idle_from_installed_system": idle,
         "steam_screenshots": result_shots,
     }
     (WORK / "games.json").write_text(json.dumps(result, indent=2))
