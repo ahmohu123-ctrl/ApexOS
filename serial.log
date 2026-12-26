@@ -1,0 +1,163 @@
+
+Debian GNU/Linux 12 apex ttyS0
+
+apex login: apex (automatic login)
+
+Linux apex 6.1.0-59-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.195-1 (2026-12-16) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hapex@apex:~$ APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-26T15:36:24Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+ok   /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+overlay         984M   22M  963M   3% /
+--- boots seen ---
+2026-12-26T15:36:24Z boot on 6.1.0-59-amd64 apex
+Sat Dec 26 03:36:24 PM UTC 2026
+--- display ---
+Screen 0: minimum 320 x 200, current 1344 x 756, maximum 8192 x 8192
+Virtual-1 connected primary 1344x756+0+0 (normal left inverted right x axis y axis) 341mm x 192mm
+   1344x756      75.00*+
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            1966         310        1369          21         446        1656
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        2014144 kB
+MemFree:         1402452 kB
+MemAvailable:    1695832 kB
+Buffers:            2100 kB
+Cached:           434236 kB
+SReclaimable:      21348 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+1144 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+1207 xfce4-session
+1247 python3 /usr/local/bin/apex-shell
+1250 picom --config /etc/xdg/picom/picom.conf
+1647 xfwm4
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+polkit.service
+serial-getty@ttyS0.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1000.service
+wpa_supplicant.service
+--- wallpaper ---
+total 513
+-rw-r--r-- 1 root root 115364 Dec 26 15:19 apex-default.jpg
+-rw-r--r-- 1 root root 409507 Dec 26 15:19 apex-wallpaper.png
+Failed to init libxfconf: Error spawning command line “dbus-launch --autolaunch=d43f3ebc751d4f319d0951c5c99e388e --binary-syntax --close-stderr”: Child process exited with code 1.
+--- windows ---
+--- welcome ---
+-rwxr-xr-x 1 root root 28407 Dec 26 15:19 /usr/local/bin/apex-oobe
+welcome: will run on this login
+--- shell ---
+-rwxr-xr-x 1 root root  2559 Dec 26 15:19 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 45445 Dec 26 15:19 /usr/local/bin/apex-shell
+--- session trace ---
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /desktop-icons/show-home -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-filesystem -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-removable -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-trash -s false --create -t bool
++ xfdesktop --reload
++ true
++ pgrep -a -f [a]pex-shell|[p]icom
+1247 python3 /usr/local/bin/apex-shell
+1250 picom --config /etc/xdg/picom/picom.conf
++ export XDG_CURRENT_DESKTOP=XFCE
++ exec xfce4-session
++ sleep 8
+
+(xfce4-session:1207): dbind-WARNING **: 15:36:26.572: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+/usr/bin/iceauth:  creating new authority file /run/user/1000/ICEauthority
+xfce4-session: No GPG agent found
+xfce4-session: No SSH authentication agent found
+
+(xfwm4:1647): dbind-WARNING **: 15:36:28.003: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(xfsettingsd:1690): dbind-WARNING **: 15:36:33.212: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+--- /tmp apex logs ---
+-rw-r--r-- 1 apex apex   516 Dec 26 15:36 /tmp/apex-picom.log
+-rw-r--r-- 1 apex apex 11826 Dec 26 15:36 /tmp/apex-session.log
+-rw-r--r-- 1 apex apex   452 Dec 26 15:36 /tmp/apex-shell.log
+--- shell log ---
+
+(apex-shell:1247): dbind-WARNING **: 15:36:19.361: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+/usr/local/bin/apex-shell:178: DeprecationWarning: Gdk.Screen.get_width is deprecated
+  self.W = self.screen.get_width()
+/usr/local/bin/apex-shell:179: DeprecationWarning: Gdk.Screen.get_height is deprecated
+  self.H = self.screen.get_height()
+--- picom log ---
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+--- top rss (KiB) ---
+115860 python3
+87856 Xorg
+61756 picom
+28392 unattended-upgr
+26216 xfwm4
+19080 xfce4-session
+18876 NetworkManager
+18212 xfsettingsd
+11956 systemd
+10284 systemd
+ 9576 pulseaudio
+ 8852 systemd-journal
+ 7944 systemd-logind
+ 7764 lightdm
+ 7664 polkitd
+APEX-REPORT-END
