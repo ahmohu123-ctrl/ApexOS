@@ -51,6 +51,7 @@ jobs:
         run: |
           mkdir -p /tmp/patch
           install -m 0755 ci/apex-install-gui.py /tmp/patch/apex-install
+          install -m 0755 ci/apex-shell.py /tmp/patch/apex-shell
           xorriso -as mkisofs -quiet -o /tmp/patch.iso /tmp/patch
           ls -l /tmp/patch.iso
 
