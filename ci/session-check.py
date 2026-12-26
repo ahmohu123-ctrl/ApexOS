@@ -157,6 +157,11 @@ def qemu(stick=None, iso=None, efi=False):
         cmd += ["-drive", "file=%s,format=raw,if=virtio,cache=writethrough" % stick]
     if iso:
         cmd += ["-cdrom", iso]
+    patch = os.environ.get("APEX_PATCH_ISO")
+    if patch and os.path.exists(patch):
+        # a small disc with a file to try out on this boot, so a one-line fix
+        # does not cost a whole new ISO
+        cmd += ["-cdrom", patch]
     cmd += ["-net", "none", "-boot", "d" if efi else "c"]
     print("+ " + " ".join(cmd), flush=True)
     return subprocess.Popen(cmd)
@@ -283,6 +288,43 @@ def main():
     (WORK / "session.txt").write_text("\n\n".join(out))
     if ser is not None:
         (WORK / "session-raw.txt").write_text(ser.text[-40000:])
+    # --- the installer window: the one thing that has to work --------------
+    if ser is not None:
+        before = len(ser.text)
+        ser.run("mkdir -p /mnt/patch; mount -o ro /dev/sr0 /mnt/patch 2>/dev/null; "
+                "cp /mnt/patch/apex-install /usr/local/bin/apex-install && chmod 0755 "
+                "/usr/local/bin/apex-install && echo PATCHED; umount /mnt/patch 2>/dev/null",
+                "APEXPATCH", 60)
+        ser.pump()
+        out.append("=== the patch disc ===\n%s" % ser.text[before:][-800:])
+        mon.shot("patch-00-desktop")
+        before = len(ser.text)
+        ser.run(XENV + "xdotool mousemove 56 55 click --repeat 2 --delay 120 1; "
+                       "sleep 8; echo 'wins:'; xdotool search --name 'Install ApexOS' | wc -l",
+                "APEXCLICK", 60)
+        time.sleep(6)
+        mon.shot("patch-01-after-click")
+        before = len(ser.text)
+        ser.run("pgrep -af 'apex-shell|apex-install|xfwm4|xfce4-session' ; echo '--- shell log:'; "
+                "tail -15 /tmp/apex-shell.log 2>&1; echo '--- gui log:'; "
+                "cat /tmp/apex-install-gui.log 2>&1", "APEXPS", 60)
+        ser.pump()
+        out.append("=== after the click ===\n%s" % ser.text[before:][-2500:])
+        mon.shot("patch-02-state")
+        # if the click path did not put a window up, run the same file straight
+        # from the console so the picture shows the window itself
+        before = len(ser.text)
+        ser.run(XENV + "setsid /usr/local/bin/apex-install >/tmp/apex-install-gui.log 2>&1 & sleep 9; "
+                       "xdotool search --name 'Install ApexOS' | wc -l", "APEXDIRECT", 60)
+        time.sleep(4)
+        mon.shot("patch-03-direct")
+        before = len(ser.text)
+        ser.run("cat /tmp/apex-install-gui.log 2>&1 | head -30", "APEXGUILOG", 40)
+        ser.pump()
+        out.append("=== the installer's own log ===\n%s" % ser.text[before:][-2000:])
+        mon.shot("patch-04-after-direct")
+        (WORK / "session.txt").write_text("\n\n".join(out))
+
     (WORK / "session.json").write_text(json.dumps({"graphical_session": up}, indent=2))
     print("\n".join(out)[-6000:], flush=True)
     stop(proc, mon)
