@@ -106,6 +106,7 @@ jobs:
         run: python3 ci/boot-test.py live-image-amd64.hybrid.iso
 
       - name: Publish the ISO as a release asset
+        if: always()
         # Actions artifact storage is capped and this image is 1.6 GB, so the
         # image goes on a release instead: no quota, and a link he can use.
         env:
