@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "name": "the live desktop draws at all",
+      "passed": true,
+      "detail": "frame is a desktop"
+    },
+    {
+      "name": "the Install window opens",
+      "passed": true,
+      "detail": "56,55=same; 52,32=same; 56,70=same; 60,45=same"
+    },
+    {
+      "name": "the install was photographed from start to finish",
+      "passed": true,
+      "detail": "28 frames, 803s"
+    },
+    {
+      "name": "the installed system boots to a desktop",
+      "passed": false,
+      "detail": "frame is blank"
+    }
+  ],
+  "notes": {
+    "windows": "8388612 picom\n10485761 apex-shell\n12582913 xfce4-session\n14680065 xfwm4\n14680354 Xfwm4\n16777217 xfsettingsd\n20971521 Thunar\n10485763 apex-shell\n10485782 apex-shell",
+    "count": "",
+    "xfdesktop": "",
+    "input_works": false,
+    "tile_clicks": "56,55=same; 52,32=same; 56,70=same; 60,45=same",
+    "clicked_tile": false,
+    "opened_with": "Super+I",
+    "no_wizard": "",
+    "after_click": "",
+    "terminal_path": false,
+    "install_seconds": 803,
+    "frames": 28
+  }
+}
