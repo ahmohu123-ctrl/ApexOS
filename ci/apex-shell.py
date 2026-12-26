@@ -11,6 +11,7 @@ import glob
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -1032,7 +1033,9 @@ class Shell:
     def launch(self, cmd):
         # the installer has to run as root; the live session allows that
         # without a password, and the installed system does not use this
-        argv = [cmd]
+        # a single string was handed to exec as one argument, so every icon
+        # whose command had a space in it ("thunar /home/ahmed") did nothing
+        argv = shlex.split(cmd)
         self.busy(True)
         GLib.timeout_add(4000, lambda: (self.busy(False), False)[1])
         subprocess.Popen(argv, start_new_session=True)
