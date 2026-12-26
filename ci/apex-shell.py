@@ -410,10 +410,22 @@ class Shell:
             cell.pack_start(image, False, False, 0)
             cell.pack_start(text, False, False, 0)
             holder.add(cell)
-            holder.connect("button-release-event",
+            # GDK reports a double click on the PRESS, never on the release:
+            # a handler on button-release-event can never see a 2BUTTON_PRESS,
+            # which is why double-clicking an icon did nothing at all
+            holder.connect("button-press-event",
                            lambda w, ev, t=target, c=cell: self.open_desktop(t, ev, c))
+            holder.connect("button-release-event",
+                           lambda w, ev, t=target, c=cell: self.open_desktop_release(t, ev, c))
             self.icon_box.pack_start(holder, False, False, 0)
         self.icon_box.show_all()
+
+    def open_desktop_release(self, target, event=None, cell=None):
+        """A single click answers at once, so the icon never feels dead."""
+        if event is not None and event.button == 1 and cell is not None:
+            cell.set_opacity(0.75)
+            GLib.timeout_add(140, lambda: (cell.set_opacity(1.0), False)[1])
+        return False
 
     def open_desktop(self, target, event=None, cell=None):
         """A double-click opens the item, as in Windows. The icon reacts at
@@ -424,10 +436,6 @@ class Shell:
         if event.button != 1:
             return False
         if event.type != Gdk.EventType._2BUTTON_PRESS:
-            # a single click still answers, so the icon never feels dead
-            if cell is not None:
-                cell.set_opacity(0.75)
-                GLib.timeout_add(140, lambda: (cell.set_opacity(1.0), False)[1])
             return False
         spinner = None
         if cell is not None:
