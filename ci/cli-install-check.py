@@ -311,7 +311,10 @@ def main():
     while time.time() - began < INSTALL_DEADLINE:
         ser.pump()
         if "CLIEXIT-" in ser.text:
-            finished = True
+            # only a zero exit means the installer did its job; any other
+            # number is the installer refusing, and booting the disk then
+            # proves nothing
+            finished = "CLIEXIT-0" in ser.text
             break
         if frames < 60 and int(time.time() - began) >= frames * 60:
             mon.shot("cli-install-%02d" % frames)
