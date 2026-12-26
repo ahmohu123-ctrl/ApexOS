@@ -1,0 +1,694 @@
+
+Debian GNU/Linux 12 apex ttyS0
+
+apex login: apex (automatic login)
+
+Linux apex 6.1.0-59-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.195-1 (2026-12-16) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hapex@apex:~$ APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-26T02:25:30Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+ok   /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+overlay         1.5G   22M  1.5G   2% /
+--- boots seen ---
+2026-12-26T02:25:30Z boot on 6.1.0-59-amd64 apex
+Sat Dec 26 02:25:30 AM UTC 2026
+--- display ---
+Screen 0: minimum 320 x 200, current 1344 x 756, maximum 8192 x 8192
+Virtual-1 connected primary 1344x756+0+0 (normal left inverted right x axis y axis) 341mm x 192mm
+   1344x756      75.00*+
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            2971         304        2357          22         476        2667
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        3043252 kB
+MemFree:         2413592 kB
+MemAvailable:    2731896 kB
+Buffers:            2444 kB
+Cached:           463252 kB
+SReclaimable:      22176 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+1244 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+1350 picom --config /etc/xdg/picom/picom.conf
+1724 xfdesktop --reload
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+serial-getty@ttyS0.service
+systemd-hostnamed.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1000.service
+wpa_supplicant.service
+--- wallpaper ---
+total 513
+-rw-r--r-- 1 root root 115364 Dec 26 01:41 apex-default.jpg
+-rw-r--r-- 1 root root 409507 Dec 26 01:41 apex-wallpaper.png
+Failed to init libxfconf: Error spawning command line “dbus-launch --autolaunch=ec8958940c844fafbd4267062f6575d3 --binary-syntax --close-stderr”: Child process exited with code 1.
+--- windows ---
+--- welcome ---
+-rwxr-xr-x 1 root root 28407 Dec 26 01:41 /usr/local/bin/apex-oobe
+welcome: will run on this login
+--- shell ---
+-rwxr-xr-x 1 root root  2237 Dec 26 01:41 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 43984 Dec 26 01:41 /usr/local/bin/apex-shell
+--- session trace ---
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace1/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-show -s true --create -t bool
++ xfconf-query -c xfdesktop -p /backdrop/screen0 -l
++ grep -E image-path$|last-image$
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /desktop-icons/show-home -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-filesystem -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-removable -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-trash -s false --create -t bool
++ xfdesktop --reload
+--- /tmp apex logs ---
+-rw-r--r-- 1 apex apex   172 Dec 26 02:25 /tmp/apex-picom.log
+-rw-r--r-- 1 apex apex 10853 Dec 26 02:25 /tmp/apex-session.log
+-rw-r--r-- 1 apex apex  1451 Dec 26 02:25 /tmp/apex-shell.log
+--- shell log ---
+    ^^^^^^^
+  File "/usr/local/bin/apex-shell", line 186, in __init__
+    self.build_bar()
+  File "/usr/local/bin/apex-shell", line 758, in build_bar
+    centre.pack_start(self.dock_icon(icon, cmd, klass), False, False, 0)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/bin/apex-shell", line 845, in dock_icon
+    self.running_watch.append((cmd, klass, holder, image, mark))
+    ^^^^^^^^^^^^^^^^^^
+AttributeError: 'Shell' object has no attribute 'running_watch'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/bin/apex-shell", line 1052, in <module>
+    main()
+  File "/usr/local/bin/apex-shell", line 1045, in main
+    with open("/var/log/apex-shell.log", "a") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/var/log/apex-shell.log'
+--- picom log ---
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+--- top rss (KiB) ---
+76128 Xorg
+61568 picom
+30200 xfdesktop
+28296 unattended-upgr
+22340 Thunar
+19004 NetworkManager
+12144 systemd
+10220 systemd
+ 9588 pulseaudio
+ 9152 systemd-journal
+ 7936 systemd-logind
+ 7668 lightdm
+ 7204 lightdm
+ 6776 systemd-hostnam
+ 5964 wpa_supplicant
+APEX-REPORT-END
+echo APEXWC983379-B; pgrep -fc apex-shell; echo APEXWC983379-E
+[?2004lAPEXWC983379-B
+0
+APEXWC983379-E
+[?2004hapex@apex:~$ echo APEXWC6385-B; pgrep -fc apex-shell; echo APEXWC6385-E
+[?2004lAPEXWC6385-B
+0
+APEXWC6385-E
+[?2004hapex@apex:~$ echo APEXWC22386-B; pgrep -fc apex-shell; echo APEXWC22386-E
+[?2004lAPEXWC22386-B
+0
+APEXWC22386-E
+[?2004hapex@apex:~$ echo APEXWC38387-B; pgrep -fc apex-shell; echo APEXWC38387-E
+[?2004lAPEXWC38387-B
+0
+APEXWC38387-E
+[?2004hapex@apex:~$ echo APEXWC54388-B; pgrep -fc apex-shell; echo APEXWC54388-E
+[?2004lAPEXWC54388-B
+0
+APEXWC54388-E
+[?2004hapex@apex:~$ echo APEXWC70388-B; pgrep -fc apex-shell; echo APEXWC70388-E
+[?2004lAPEXWC70388-B
+0
+APEXWC70388-E
+[?2004hapex@apex:~$ echo APEXWC86389-B; pgrep -fc apex-shell; echo APEXWC86389-E
+[?2004lAPEXWC86389-B
+0
+APEXWC86389-E
+[?2004hapex@apex:~$ echo APEXWC102390-B; pgrep -fc apex-shell; echo APEXWC102390-E
+[?2004lAPEXWC102390-B
+0
+APEXWC102390-E
+[?2004hapex@apex:~$ echo APEXWC118390-B; pgrep -fc apex-shell; echo APEXWC118390-E
+[?2004lAPEXWC118390-B
+0
+APEXWC118390-E
+[?2004hapex@apex:~$ echo APEXWC134391-B; pgrep -fc apex-shell; echo APEXWC134391-E
+[?2004lAPEXWC134391-B
+0
+APEXWC134391-E
+[?2004hapex@apex:~$ echo APEXWC150392-B; pgrep -fc apex-shell; echo APEXWC150392-E
+[?2004lAPEXWC150392-B
+0
+APEXWC150392-E
+[?2004hapex@apex:~$ echo APEXWC166392-B; pgrep -fc apex-shell; echo APEXWC166392-E
+[?2004lAPEXWC166392-B
+0
+APEXWC166392-E
+[?2004hapex@apex:~$ echo APEXWC182393-B; pgrep -fc apex-shell; echo APEXWC182393-E
+[?2004lAPEXWC182393-B
+0
+APEXWC182393-E
+[?2004hapex@apex:~$ echo APEXWC198394-B; pgrep -fc apex-shell; echo APEXWC198394-E
+[?2004lAPEXWC198394-B
+0
+APEXWC198394-E
+[?2004hapex@apex:~$ echo APEXWC214395-B; pgrep -fc apex-shell; echo APEXWC214395-E
+[?2004lAPEXWC214395-B
+0
+APEXWC214395-E
+[?2004hapex@apex:~$ echo APEXWC230395-B; pgrep -fc apex-shell; echo APEXWC230395-E
+[?2004lAPEXWC230395-B
+0
+APEXWC230395-E
+[?2004hapex@apex:~$ echo APEXWC246396-B; pgrep -fc apex-shell; echo APEXWC246396-E
+[?2004lAPEXWC246396-B
+0
+APEXWC246396-E
+[?2004hapex@apex:~$ echo APEXWC262397-B; pgrep -fc apex-shell; echo APEXWC262397-E
+[?2004lAPEXWC262397-B
+0
+APEXWC262397-E
+[?2004hapex@apex:~$ echo APEXWC278397-B; pgrep -fc apex-shell; echo APEXWC278397-E
+[?2004lAPEXWC278397-B
+0
+APEXWC278397-E
+[?2004hapex@apex:~$ echo APEXWC294398-B; pgrep -fc apex-shell; echo APEXWC294398-E
+[?2004lAPEXWC294398-B
+0
+APEXWC294398-E
+[?2004hapex@apex:~$ echo APEXWC310399-B; pgrep -fc apex-shell; echo APEXWC310399-E
+[?2004lAPEXWC310399-B
+0
+APEXWC310399-E
+[?2004hapex@apex:~$ echo APEXWC326399-B; pgrep -fc apex-shell; echo APEXWC326399-E
+[?2004lAPEXWC326399-B
+0
+APEXWC326399-E
+[?2004hapex@apex:~$ echo APEXWC342400-B; pgrep -fc apex-shell; echo APEXWC342400-E
+[?2004lAPEXWC342400-B
+0
+APEXWC342400-E
+[?2004hapex@apex:~$ echo APEXWC358401-B; pgrep -fc apex-shell; echo APEXWC358401-E
+[?2004lAPEXWC358401-B
+0
+APEXWC358401-E
+[?2004hapex@apex:~$ echo APEXWC374401-B; pgrep -fc apex-shell; echo APEXWC374401-E
+[?2004lAPEXWC374401-B
+0
+APEXWC374401-E
+[?2004hapex@apex:~$ echo APEXWC390402-B; pgrep -fc apex-shell; echo APEXWC390402-E
+[?2004lAPEXWC390402-B
+0
+APEXWC390402-E
+[?2004hapex@apex:~$ echo APEXWC406403-B; pgrep -fc apex-shell; echo APEXWC406403-E
+[?2004lAPEXWC406403-B
+0
+APEXWC406403-E
+[?2004hapex@apex:~$ echo APEXWC422404-B; pgrep -fc apex-shell; echo APEXWC422404-E
+[?2004lAPEXWC422404-B
+0
+APEXWC422404-E
+[?2004hapex@apex:~$ echo APEXWC438404-B; pgrep -fc apex-shell; echo APEXWC438404-E
+[?2004lAPEXWC438404-B
+0
+APEXWC438404-E
+[?2004hapex@apex:~$ echo APEXWC454405-B; pgrep -fc apex-shell; echo APEXWC454405-E
+[?2004lAPEXWC454405-B
+0
+APEXWC454405-E
+[?2004hapex@apex:~$ echo APEXWC470406-B; pgrep -fc apex-shell; echo APEXWC470406-E
+[?2004lAPEXWC470406-B
+0
+APEXWC470406-E
+[?2004hapex@apex:~$ echo APEXWC486406-B; pgrep -fc apex-shell; echo APEXWC486406-E
+[?2004lAPEXWC486406-B
+0
+APEXWC486406-E
+[?2004hapex@apex:~$ echo APEXWC502407-B; pgrep -fc apex-shell; echo APEXWC502407-E
+[?2004lAPEXWC502407-B
+0
+APEXWC502407-E
+[?2004hapex@apex:~$ echo APEXWC518408-B; pgrep -fc apex-shell; echo APEXWC518408-E
+[?2004lAPEXWC518408-B
+0
+APEXWC518408-E
+[?2004hapex@apex:~$ echo APEXWC534408-B; pgrep -fc apex-shell; echo APEXWC534408-E
+[?2004lAPEXWC534408-B
+0
+APEXWC534408-E
+[?2004hapex@apex:~$ echo APEXWC550409-B; pgrep -fc apex-shell; echo APEXWC550409-E
+[?2004lAPEXWC550409-B
+0
+APEXWC550409-E
+[?2004hapex@apex:~$ echo APEXWC566410-B; pgrep -fc apex-shell; echo APEXWC566410-E
+[?2004lAPEXWC566410-B
+0
+APEXWC566410-E
+[?2004hapex@apex:~$ echo APEXWC582410-B; pgrep -fc apex-shell; echo APEXWC582410-E
+[?2004lAPEXWC582410-B
+0
+APEXWC582410-E
+[?2004hapex@apex:~$ echo APEXWC598411-B; pgrep -fc apex-shell; echo APEXWC598411-E
+[?2004lAPEXWC598411-B
+0
+APEXWC598411-E
+[?2004hapex@apex:~$ echo APEXWC614412-B; pgrep -fc apex-shell; echo APEXWC614412-E
+[?2004lAPEXWC614412-B
+0
+APEXWC614412-E
+[?2004hapex@apex:~$ echo APEXWC630413-B; pgrep -fc apex-shell; echo APEXWC630413-E
+[?2004lAPEXWC630413-B
+0
+APEXWC630413-E
+[?2004hapex@apex:~$ echo APEXWC646413-B; pgrep -fc apex-shell; echo APEXWC646413-E
+[?2004lAPEXWC646413-B
+0
+APEXWC646413-E
+[?2004hapex@apex:~$ echo APEXWC662414-B; pgrep -fc apex-shell; echo APEXWC662414-E
+[?2004lAPEXWC662414-B
+0
+APEXWC662414-E
+[?2004hapex@apex:~$ echo APEXWC678415-B; pgrep -fc apex-shell; echo APEXWC678415-E
+[?2004lAPEXWC678415-B
+0
+APEXWC678415-E
+[?2004hapex@apex:~$ echo APEXWC694416-B; pgrep -fc apex-shell; echo APEXWC694416-E
+[?2004lAPEXWC694416-B
+0
+APEXWC694416-E
+[?2004hapex@apex:~$ echo APEXWC710416-B; pgrep -fc apex-shell; echo APEXWC710416-E
+[?2004lAPEXWC710416-B
+0
+APEXWC710416-E
+[?2004hapex@apex:~$ echo APEXWC726417-B; pgrep -fc apex-shell; echo APEXWC726417-E
+[?2004lAPEXWC726417-B
+0
+APEXWC726417-E
+[?2004hapex@apex:~$ echo APEXWC742418-B; pgrep -fc apex-shell; echo APEXWC742418-E
+[?2004lAPEXWC742418-B
+0
+APEXWC742418-E
+[?2004hapex@apex:~$ echo APEXWC758419-B; pgrep -fc apex-shell; echo APEXWC758419-E
+[?2004lAPEXWC758419-B
+0
+APEXWC758419-E
+[?2004hapex@apex:~$ echo APEXWC774420-B; pgrep -fc apex-shell; echo APEXWC774420-E
+[?2004lAPEXWC774420-B
+0
+APEXWC774420-E
+[?2004hapex@apex:~$ echo APEXWC790420-B; pgrep -fc apex-shell; echo APEXWC790420-E
+[?2004lAPEXWC790420-B
+0
+APEXWC790420-E
+[?2004hapex@apex:~$ echo APEXWC806421-B; pgrep -fc apex-shell; echo APEXWC806421-E
+[?2004lAPEXWC806421-B
+0
+APEXWC806421-E
+[?2004hapex@apex:~$ echo APEXWC822422-B; pgrep -fc apex-shell; echo APEXWC822422-E
+[?2004lAPEXWC822422-B
+0
+APEXWC822422-E
+[?2004hapex@apex:~$ echo APEXWC838422-B; pgrep -fc apex-shell; echo APEXWC838422-E
+[?2004lAPEXWC838422-B
+0
+APEXWC838422-E
+[?2004hapex@apex:~$ echo APEXWC854423-B; pgrep -fc apex-shell; echo APEXWC854423-E
+[?2004lAPEXWC854423-B
+0
+APEXWC854423-E
+[?2004hapex@apex:~$ echo APEXWC870424-B; pgrep -fc apex-shell; echo APEXWC870424-E
+[?2004lAPEXWC870424-B
+0
+APEXWC870424-E
+[?2004hapex@apex:~$ echo APEXWC886425-B; pgrep -fc apex-shell; echo APEXWC886425-E
+[?2004lAPEXWC886425-B
+0
+APEXWC886425-E
+[?2004hapex@apex:~$ echo APEXWC902426-B; pgrep -fc apex-shell; echo APEXWC902426-E
+[?2004lAPEXWC902426-B
+0
+APEXWC902426-E
+[?2004hapex@apex:~$ echo APEXWC918426-B; pgrep -fc apex-shell; echo APEXWC918426-E
+[?2004lAPEXWC918426-B
+0
+APEXWC918426-E
+[?2004hapex@apex:~$ echo APEXWC934427-B; pgrep -fc apex-shell; echo APEXWC934427-E
+[?2004lAPEXWC934427-B
+0
+APEXWC934427-E
+[?2004hapex@apex:~$ echo APEXWC950428-B; pgrep -fc apex-shell; echo APEXWC950428-E
+[?2004lAPEXWC950428-B
+0
+APEXWC950428-E
+[?2004hapex@apex:~$ echo APEXWC966428-B; pgrep -fc apex-shell; echo APEXWC966428-E
+[?2004lAPEXWC966428-B
+0
+APEXWC966428-E
+[?2004hapex@apex:~$ echo APEXWC982429-B; pgrep -fc apex-shell; echo APEXWC982429-E
+[?2004lAPEXWC982429-B
+0
+APEXWC982429-E
+[?2004hapex@apex:~$ echo APEXWC998430-B; pgrep -fc apex-shell; echo APEXWC998430-E
+[?2004lAPEXWC998430-B
+0
+APEXWC998430-E
+[?2004hapex@apex:~$ echo APEXWC14431-B; pgrep -fc apex-shell; echo APEXWC14431-E
+[?2004lAPEXWC14431-B
+0
+APEXWC14431-E
+[?2004hapex@apex:~$ echo APEXWC30431-B; pgrep -fc apex-shell; echo APEXWC30431-E
+[?2004lAPEXWC30431-B
+0
+APEXWC30431-E
+[?2004hapex@apex:~$ echo APEXWC46432-B; pgrep -fc apex-shell; echo APEXWC46432-E
+[?2004lAPEXWC46432-B
+0
+APEXWC46432-E
+[?2004hapex@apex:~$ echo APEXWC62433-B; pgrep -fc apex-shell; echo APEXWC62433-E
+[?2004lAPEXWC62433-B
+0
+APEXWC62433-E
+[?2004hapex@apex:~$ echo APEXWC78434-B; pgrep -fc apex-shell; echo APEXWC78434-E
+[?2004lAPEXWC78434-B
+0
+APEXWC78434-E
+[?2004hapex@apex:~$ echo APEXWC94434-B; pgrep -fc apex-shell; echo APEXWC94434-E
+[?2004lAPEXWC94434-B
+0
+APEXWC94434-E
+[?2004hapex@apex:~$ echo APEXWC110435-B; pgrep -fc apex-shell; echo APEXWC110435-E
+[?2004lAPEXWC110435-B
+0
+APEXWC110435-E
+[?2004hapex@apex:~$ echo APEXWC126436-B; pgrep -fc apex-shell; echo APEXWC126436-E
+[?2004lAPEXWC126436-B
+0
+APEXWC126436-E
+[?2004hapex@apex:~$ echo APEXWC142437-B; pgrep -fc apex-shell; echo APEXWC142437-E
+[?2004lAPEXWC142437-B
+0
+APEXWC142437-E
+[?2004hapex@apex:~$ echo APEXWC158437-B; pgrep -fc apex-shell; echo APEXWC158437-E
+[?2004lAPEXWC158437-B
+0
+APEXWC158437-E
+[?2004hapex@apex:~$ echo APEXWC174438-B; pgrep -fc apex-shell; echo APEXWC174438-E
+[?2004lAPEXWC174438-B
+0
+APEXWC174438-E
+[?2004hapex@apex:~$ echo APEXWC190439-B; pgrep -fc apex-shell; echo APEXWC190439-E
+[?2004lAPEXWC190439-B
+0
+APEXWC190439-E
+[?2004hapex@apex:~$ echo APEXWC206439-B; pgrep -fc apex-shell; echo APEXWC206439-E
+[?2004lAPEXWC206439-B
+0
+APEXWC206439-E
+[?2004hapex@apex:~$ echo APEXWC222440-B; pgrep -fc apex-shell; echo APEXWC222440-E
+[?2004lAPEXWC222440-B
+0
+APEXWC222440-E
+[?2004hapex@apex:~$ echo APEXWC238441-B; pgrep -fc apex-shell; echo APEXWC238441-E
+[?2004lAPEXWC238441-B
+0
+APEXWC238441-E
+[?2004hapex@apex:~$ echo APEXWC254441-B; pgrep -fc apex-shell; echo APEXWC254441-E
+[?2004lAPEXWC254441-B
+0
+APEXWC254441-E
+[?2004hapex@apex:~$ echo APEXWC270442-B; pgrep -fc apex-shell; echo APEXWC270442-E
+[?2004lAPEXWC270442-B
+0
+APEXWC270442-E
+[?2004hapex@apex:~$ echo APEXWC286443-B; pgrep -fc apex-shell; echo APEXWC286443-E
+[?2004lAPEXWC286443-B
+0
+APEXWC286443-E
+[?2004hapex@apex:~$ echo APEXWC302444-B; pgrep -fc apex-shell; echo APEXWC302444-E
+[?2004lAPEXWC302444-B
+0
+APEXWC302444-E
+[?2004hapex@apex:~$ echo APEXWC318444-B; pgrep -fc apex-shell; echo APEXWC318444-E
+[?2004lAPEXWC318444-B
+0
+APEXWC318444-E
+[?2004hapex@apex:~$ echo APEXWC334445-B; pgrep -fc apex-shell; echo APEXWC334445-E
+[?2004lAPEXWC334445-B
+0
+APEXWC334445-E
+[?2004hapex@apex:~$ echo APEXWC350446-B; pgrep -fc apex-shell; echo APEXWC350446-E
+[?2004lAPEXWC350446-B
+0
+APEXWC350446-E
+[?2004hapex@apex:~$ echo APEXWC366446-B; pgrep -fc apex-shell; echo APEXWC366446-E
+[?2004lAPEXWC366446-B
+0
+APEXWC366446-E
+[?2004hapex@apex:~$ echo APEXWC382447-B; pgrep -fc apex-shell; echo APEXWC382447-E
+[?2004lAPEXWC382447-B
+0
+APEXWC382447-E
+[?2004hapex@apex:~$ echo APEXWC398448-B; pgrep -fc apex-shell; echo APEXWC398448-E
+[?2004lAPEXWC398448-B
+0
+APEXWC398448-E
+[?2004hapex@apex:~$ echo APEXWC414448-B; pgrep -fc apex-shell; echo APEXWC414448-E
+[?2004lAPEXWC414448-B
+0
+APEXWC414448-E
+[?2004hapex@apex:~$ echo APEXWC430449-B; pgrep -fc apex-shell; echo APEXWC430449-E
+[?2004lAPEXWC430449-B
+0
+APEXWC430449-E
+[?2004hapex@apex:~$ echo APEXWC446450-B; pgrep -fc apex-shell; echo APEXWC446450-E
+[?2004lAPEXWC446450-B
+0
+APEXWC446450-E
+[?2004hapex@apex:~$ echo APEXWC462451-B; pgrep -fc apex-shell; echo APEXWC462451-E
+[?2004lAPEXWC462451-B
+0
+APEXWC462451-E
+[?2004hapex@apex:~$ echo APEXWC478451-B; pgrep -fc apex-shell; echo APEXWC478451-E
+[?2004lAPEXWC478451-B
+0
+APEXWC478451-E
+[?2004hapex@apex:~$ echo APEXWC494452-B; pgrep -fc apex-shell; echo APEXWC494452-E
+[?2004lAPEXWC494452-B
+0
+APEXWC494452-E
+[?2004hapex@apex:~$ echo APEXWC510453-B; pgrep -fc apex-shell; echo APEXWC510453-E
+[?2004lAPEXWC510453-B
+0
+APEXWC510453-E
+[?2004hapex@apex:~$ echo APEXWC526454-B; pgrep -fc apex-shell; echo APEXWC526454-E
+[?2004lAPEXWC526454-B
+0
+APEXWC526454-E
+[?2004hapex@apex:~$ echo APEXWC542454-B; pgrep -fc apex-shell; echo APEXWC542454-E
+[?2004lAPEXWC542454-B
+0
+APEXWC542454-E
+[?2004hapex@apex:~$ echo APEXWC558455-B; pgrep -fc apex-shell; echo APEXWC558455-E
+[?2004lAPEXWC558455-B
+0
+APEXWC558455-E
+[?2004hapex@apex:~$ echo APEXWC574456-B; pgrep -fc apex-shell; echo APEXWC574456-E
+[?2004lAPEXWC574456-B
+0
+APEXWC574456-E
+[?2004hapex@apex:~$ echo APEXWC590456-B; pgrep -fc apex-shell; echo APEXWC590456-E
+[?2004lAPEXWC590456-B
+0
+APEXWC590456-E
+[?2004hapex@apex:~$ echo APEXWC606457-B; pgrep -fc apex-shell; echo APEXWC606457-E
+[?2004lAPEXWC606457-B
+0
+APEXWC606457-E
+[?2004hapex@apex:~$ echo APEXWC622458-B; pgrep -fc apex-shell; echo APEXWC622458-E
+[?2004lAPEXWC622458-B
+0
+APEXWC622458-E
+[?2004hapex@apex:~$ echo APEXWC638458-B; pgrep -fc apex-shell; echo APEXWC638458-E
+[?2004lAPEXWC638458-B
+0
+APEXWC638458-E
+[?2004hapex@apex:~$ echo APEXWC654459-B; pgrep -fc apex-shell; echo APEXWC654459-E
+[?2004lAPEXWC654459-B
+0
+APEXWC654459-E
+[?2004hapex@apex:~$ echo APEXWC670460-B; pgrep -fc apex-shell; echo APEXWC670460-E
+[?2004lAPEXWC670460-B
+0
+APEXWC670460-E
+[?2004hapex@apex:~$ echo APEXWC686461-B; pgrep -fc apex-shell; echo APEXWC686461-E
+[?2004lAPEXWC686461-B
+0
+APEXWC686461-E
+[?2004hapex@apex:~$ echo APEXWC702461-B; pgrep -fc apex-shell; echo APEXWC702461-E
+[?2004lAPEXWC702461-B
+0
+APEXWC702461-E
+[?2004hapex@apex:~$ echo APEXWC718462-B; pgrep -fc apex-shell; echo APEXWC718462-E
+[?2004lAPEXWC718462-B
+0
+APEXWC718462-E
+[?2004hapex@apex:~$ echo APEXWC734463-B; pgrep -fc apex-shell; echo APEXWC734463-E
+[?2004lAPEXWC734463-B
+0
+APEXWC734463-E
+[?2004hapex@apex:~$ echo APEXWC750464-B; pgrep -fc apex-shell; echo APEXWC750464-E
+[?2004lAPEXWC750464-B
+0
+APEXWC750464-E
+[?2004hapex@apex:~$ echo APEXWC766465-B; pgrep -fc apex-shell; echo APEXWC766465-E
+[?2004lAPEXWC766465-B
+0
+APEXWC766465-E
+[?2004hapex@apex:~$ echo APEXWC782465-B; pgrep -fc apex-shell; echo APEXWC782465-E
+[?2004lAPEXWC782465-B
+0
+APEXWC782465-E
+[?2004hapex@apex:~$ echo APEXWC798466-B; pgrep -fc apex-shell; echo APEXWC798466-E
+[?2004lAPEXWC798466-B
+0
+APEXWC798466-E
+[?2004hapex@apex:~$ echo APEXWC814467-B; pgrep -fc apex-shell; echo APEXWC814467-E
+[?2004lAPEXWC814467-B
+0
+APEXWC814467-E
+[?2004hapex@apex:~$ echo APEXWC830468-B; pgrep -fc apex-shell; echo APEXWC830468-E
+[?2004lAPEXWC830468-B
+0
+APEXWC830468-E
+[?2004hapex@apex:~$ echo APEXWC846469-B; pgrep -fc apex-shell; echo APEXWC846469-E
+[?2004lAPEXWC846469-B
+0
+APEXWC846469-E
+[?2004hapex@apex:~$ echo APEXWC862470-B; pgrep -fc apex-shell; echo APEXWC862470-E
+[?2004lAPEXWC862470-B
+0
+APEXWC862470-E
+[?2004hapex@apex:~$ echo APEXWC878470-B; pgrep -fc apex-shell; echo APEXWC878470-E
+[?2004lAPEXWC878470-B
+0
+APEXWC878470-E
+[?2004hapex@apex:~$ echo APEXWC894471-B; pgrep -fc apex-shell; echo APEXWC894471-E
+[?2004lAPEXWC894471-B
+0
+APEXWC894471-E
+[?2004hapex@apex:~$ echo APEXWC910472-B; pgrep -fc apex-shell; echo APEXWC910472-E
+[?2004lAPEXWC910472-B
+0
+APEXWC910472-E
+[?2004hapex@apex:~$ echo APEXWC926473-B; pgrep -fc apex-shell; echo APEXWC926473-E
+[?2004lAPEXWC926473-B
+0
+APEXWC926473-E
+[?2004hapex@apex:~$ echo APEXWC942474-B; pgrep -fc apex-shell; echo APEXWC942474-E
+[?2004lAPEXWC942474-B
+0
+APEXWC942474-E
+[?2004hapex@apex:~$ echo APEXWC958474-B; pgrep -fc apex-shell; echo APEXWC958474-E
+[?2004lAPEXWC958474-B
+0
+APEXWC958474-E
+[?2004hapex@apex:~$ echo APEXWC974475-B; pgrep -fc apex-shell; echo APEXWC974475-E
+[?2004lAPEXWC974475-B
+0
+APEXWC974475-E
+[?2004hapex@apex:~$ echo APEXWC990476-B; pgrep -fc apex-shell; echo APEXWC990476-E
+[?2004lAPEXWC990476-B
+0
+APEXWC990476-E
+[?2004hapex@apex:~$ echo APEXWC6477-B; pgrep -fc apex-shell; echo APEXWC6477-E
+[?2004lAPEXWC6477-B
+0
+APEXWC6477-E
+[?2004hapex@apex:~$ echo APEXWC22477-B; pgrep -fc apex-shell; echo APEXWC22477-E
+[?2004lAPEXWC22477-B
+0
+APEXWC22477-E
+[?2004hapex@apex:~$ echo APEXWC38478-B; pgrep -fc apex-shell; echo APEXWC38478-E
+[?2004lAPEXWC38478-B
+0
+APEXWC38478-E
+[?2004hapex@apex:~$ echo APEXWC54479-B; pgrep -fc apex-shell; echo APEXWC54479-E
+[?2004lAPEXWC54479-B
+0
+APEXWC54479-E
+[?2004hapex@apex:~$ echo APEXWC70480-B; pgrep -fc apex-shell; echo APEXWC70480-E
+[?2004lAPEXWC70480-B
+0
+APEXWC70480-E
+[?2004hapex@apex:~$ 
