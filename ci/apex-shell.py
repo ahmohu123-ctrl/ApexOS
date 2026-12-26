@@ -180,6 +180,10 @@ class Shell:
         self.css()
         self.windows = []
         self.geom = []
+        # the running-program marks are collected while the bar is built, so the
+        # list has to exist before build_bar runs; without this the shell died
+        # on startup with AttributeError and left a grey screen behind it
+        self.running_watch = []
         self.pinned = self.load_pinned()
         self.build_wallpaper()
         self.build_launcher()
@@ -1042,9 +1046,15 @@ def main():
         Gtk.Window.set_default_icon_name("apex-apex")
         Shell().run()
     except Exception:
-        with open("/var/log/apex-shell.log", "a") as fh:
-            fh.write(time.strftime("%F %T ") + "shell crashed\n")
-            traceback.print_exc(file=fh)
+        # /tmp, not /var/log: the shell runs as him, and /var/log refused the
+        # write, so the crash was invisible
+        for path in ("/tmp/apex-shell.log", os.path.expanduser("~/.xsession-errors")):
+            try:
+                with open(path, "a") as fh:
+                    fh.write(time.strftime("%F %T ") + "shell crashed\n")
+                    traceback.print_exc(file=fh)
+            except Exception:
+                pass
         raise
 
 
