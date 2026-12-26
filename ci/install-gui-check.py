@@ -92,16 +92,11 @@ class Monitor:
     def pointer(self, x, y):
         """Put the pointer on a pixel without asking the guest's shell to do it.
 
-        The mouse is a relative device, so it is driven into the corner first,
-        where it clamps, and then walked out by exactly the pixels wanted."""
-        for _ in range(3):
-            self.cmd("input-send-event", events=[
-                {"type": "rel", "data": {"axis": "x", "value": -3000}},
-                {"type": "rel", "data": {"axis": "y", "value": -3000}}])
-        if x or y:
-            self.cmd("input-send-event", events=[
-                {"type": "rel", "data": {"axis": "x", "value": x}},
-                {"type": "rel", "data": {"axis": "y", "value": y}}])
+        The machine has a tablet as well as a mouse, so the position is sent as
+        an absolute value: no relative walking, no clamping, no guessing."""
+        self.cmd("input-send-event", events=[
+            {"type": "abs", "data": {"axis": "x", "value": int(round(x * 32767.0 / W))}},
+            {"type": "abs", "data": {"axis": "y", "value": int(round(y * 32767.0 / H))}}])
 
     def click(self, times=1, gap=0.08):
         for _ in range(times):
@@ -219,6 +214,7 @@ def qemu_cmd(stick=None, disk=None, net=False):
         "-m", str(RAM_MB), "-smp", "2", "-accel", accel,
         "-display", "none",
         "-vga", "none", "-device", f"VGA,edid=on,xres={W},yres={H}",
+        "-device", "usb-tablet",
         "-qmp", f"unix:{QMP},server=on,wait=off",
         "-serial", f"unix:{SER},server=on,wait=off",
     ]
@@ -449,6 +445,17 @@ def main():
             return changed / float(a.width * a.height) > threshold
         except Exception:
             return False
+
+    # first, does a click reach the desktop at all? the start button opens the
+    # launcher card, which is a change anyone can see
+    start_before = mon.shot("gui-02-start-before")
+    mon.pointer(18, 735)
+    mon.click(1)
+    time.sleep(3)
+    start_after = mon.shot("gui-02-start-after")
+    notes["input_works"] = differs(start_before, start_after)
+    mon.click(1)          # close it again
+    time.sleep(2)
 
     up = False
     tried = []
