@@ -13,7 +13,7 @@ import threading
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk
+from gi.repository import Gdk, GLib, Gtk
 
 BG = "#0b1018"
 CARD = "#151c2b"
@@ -67,6 +67,12 @@ class Installer:
         self.win.set_default_size(760, 620)
         self.win.set_position(Gtk.WindowPosition.CENTER)
         self.win.connect("destroy", Gtk.main_quit)
+        # the desktop is one big always-on-top window of our own; without this
+        # the wizard opens underneath it and the screen looks untouched
+        try:
+            self.win.set_keep_above(True)
+        except Exception:
+            pass
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         outer.set_margin_top(20)
@@ -206,11 +212,28 @@ def main():
     provider = Gtk.CssProvider()
     provider.load_from_data(CSS.encode("utf-8"))
     Gtk.StyleContext.add_provider_for_screen(
-        __import__("gi.repository", fromlist=["Gdk"]).Gdk.Screen.get_default(),
+        Gdk.Screen.get_default(),
         provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-    Installer()
+    inst = Installer()
+    # nothing was ever shown: the window was built and Gtk.main() ran with an
+    # invisible window, which is why the screen never changed
+    inst.win.show_all()
+    inst.win.present()
+    inst.pass1.grab_focus()
+    print("apex-install: window shown", flush=True)
     Gtk.main()
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        import traceback
+        text = traceback.format_exc()
+        for path in ("/tmp/apex-install-gui.log", "/dev/ttyS0"):
+            try:
+                with open(path, "a") as fh:
+                    fh.write(text)
+            except Exception:
+                pass
+        raise
