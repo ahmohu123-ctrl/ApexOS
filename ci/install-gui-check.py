@@ -521,20 +521,41 @@ def main():
     # the wizard puts the cursor in the first password field when it opens, so
     # the typing lands there without any tabbing: tab once to the repeat field,
     # then twice to reach "Erase the disk and install"
+    KEYNAME = {"/": "slash", ".": "dot", "-": "minus", "_": "shift-minus"}
+
     def type_text(text):
         """Type through the monitor: the guest's shell is not in this path at
         all, so a flaky console cannot stop the wizard being walked."""
         for ch in text:
-            mon.key(ch)
+            mon.key(KEYNAME.get(ch, ch))
             time.sleep(0.15)
 
     time.sleep(3)
-    type_text(PASSWORD)
-    time.sleep(2)
-    mon.key("tab")
-    time.sleep(0.8)
-    type_text(PASSWORD)
-    time.sleep(2)
+    out = sh_run(XENV + "xdotool search --name 'Install-ApexOS' 2>/dev/null | wc -l", 40).strip()
+    terminal_path = out.isdigit() and int(out) > 0
+    notes["terminal_path"] = terminal_path
+    if terminal_path:
+        # the icon fell back to the terminal: it wants the disk, then the
+        # password twice, then Enter
+        type_text("/dev/vdb")
+        mon.key("ret")
+        time.sleep(3)
+        type_text(PASSWORD)
+        mon.key("ret")
+        time.sleep(2)
+        type_text(PASSWORD)
+        mon.key("ret")
+        time.sleep(3)
+        mon.shot("gui-04-wizard-filled")
+        mon.shot("gui-05-before-install")
+        mon.key("ret")
+    else:
+        type_text(PASSWORD)
+        time.sleep(2)
+        mon.key("tab")
+        time.sleep(0.8)
+        type_text(PASSWORD)
+        time.sleep(2)
     mon.shot("gui-04-wizard-filled")
     mon.key("tab")
     time.sleep(0.6)
@@ -567,7 +588,7 @@ def main():
         data = Image.open(shot).convert("L").crop((0, 0, 1000, 620)).tobytes()
         same = same + 1 if data == last else 0
         last = data
-        if i > 2 and same >= 6:
+        if i > 10 and same >= 6 and (time.time() - began) > 600:
             print("the screen stopped changing after %ds" % int(time.time() - began), flush=True)
             break
         time.sleep(28)
@@ -604,6 +625,44 @@ def main():
     lit = looks_like_desktop(final)
     record("the installed system boots to a desktop", lit, "gui-08-installed-desktop",
            "frame %s" % ("has content" if lit else "is blank"))
+
+    # --- the first-run screens, then the things he will look for -------------
+    if lit:
+        for step in range(1, 6):
+            mon.key("ret")
+            time.sleep(4)
+            shot = mon.shot("final-welcome-%d" % step)
+            if not looks_like_desktop(shot):
+                break
+        mon.shot("final-desktop")
+
+        def click_at(x, y, name, wait=12):
+            mon.shot("%s-before" % name)
+            sh_run(XENV + "xdotool mousemove %d %d click 1; echo clicked" % (x, y), 40)
+            time.sleep(wait)
+            return mon.shot(name)
+
+        brave = click_at(597, 735, "final-brave", 20)
+        notes["brave"] = looks_like_desktop(brave)
+        record("Brave opens from the bar", notes["brave"], "final-brave",
+               "frame %s" % ("has content" if notes["brave"] else "is blank"))
+
+        mon.key("esc")
+        time.sleep(2)
+        settings = click_at(727, 735, "final-settings", 15)
+        notes["settings"] = looks_like_desktop(settings)
+        record("Settings opens from the bar", notes["settings"], "final-settings",
+               "frame %s" % ("has content" if notes["settings"] else "is blank"))
+
+        mon.key("esc")
+        time.sleep(2)
+        mon.key("meta_l", "u")
+        time.sleep(12)
+        upd = mon.shot("final-update")
+        notes["update"] = looks_like_desktop(upd)
+        record("the update window opens", notes["update"], "final-update",
+               "frame %s" % ("has content" if notes["update"] else "is blank"))
+
     passed = all(c["passed"] for c in checks)
     (WORK / "gui.json").write_text(json.dumps({"passed": passed, "checks": checks, "notes": notes}, indent=2))
     print("\n" + json.dumps({"passed": passed,
