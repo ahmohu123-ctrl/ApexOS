@@ -327,7 +327,7 @@ def main():
             desk_lit = (max(data.getdata()) - min(data.getdata())) > 40
         except Exception:
             desk_lit = False
-    notes_desk = desk_lit
+    # judged below, once the picture helpers exist
 
     XENV = ("export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority "
             "XDG_CURRENT_DESKTOP=XFCE; ")
@@ -335,19 +335,42 @@ def main():
     notes = {}
 
     def sh_run(cmd, wait=60):
-        """Run a command in the guest and return only its output. The markers
-        are matched as whole lines: the shell echoes the command line back, and
-        a substring match picks that echo up instead of the real output."""
+        """Run a command in the guest and return only its output. The console
+        sometimes swallows the first characters of a line, so every line starts
+        with padding that does not matter, and a line whose answer is not
+        usable comes back empty rather than as a plausible-looking string."""
         tag = "GUI%d" % int(time.time() * 1000 % 1000000)
-        for attempt in range(2):
-            time.sleep(0.4)
-            ser.write("echo %s-B; %s; echo %s-E\n" % (tag, tag, tag))
-            ser.wait_for(tag + "-E", wait)
+        for attempt in range(3):
+            time.sleep(0.6)
+            ser.write("\n")
+            time.sleep(0.3)
+            ser.write("true; true; echo %s-B; %s; echo %s-E\n" % (tag, cmd, tag))
+            if not ser.wait_for(tag + "-E", wait):
+                continue
             ser.pump()
             body = marker_body(ser.text, tag)
             if body and "command not found" not in body:
                 return body
-        return body
+        return ""
+
+    def window_count():
+        out = sh_run(XENV + "xdotool search --name 'Install ApexOS' 2>/dev/null | wc -l", 40).strip()
+        return int(out) if out.isdigit() else None
+
+    def looks_like_desktop(path):
+        """The wallpaper is full of colour; a SeaBIOS text screen is grey. That
+        is the difference between a desktop and a boot failure, and brightness
+        alone cannot tell them apart."""
+        if path is None:
+            return False
+        try:
+            from PIL import Image
+            im = Image.open(path).convert("RGB")
+            px = list(im.getdata())
+            coloured = sum(1 for r, g, b in px if max(r, g, b) - min(r, g, b) > 25)
+            return len(px) > 0 and coloured / len(px) > 0.15
+        except Exception:
+            return False
 
     def record(name, ok, shot=None, detail=""):
         checks.append({"name": name, "passed": bool(ok), "detail": detail})
@@ -360,8 +383,9 @@ def main():
             time.sleep(2)
             mon.shot(shot)
 
+    notes_desk = looks_like_desktop(desk)
     record("the live desktop draws at all", notes_desk, None,
-           "frame %s" % ("has content" if notes_desk else "is blank"))
+           "frame %s" % ("is a desktop" if notes_desk else "is not a desktop"))
 
     # --- the Install tile on the desktop, clicked the way a person clicks it
     tile = sh_run(XENV + "xdotool search --name . 2>/dev/null | while read w; do "
@@ -381,24 +405,28 @@ def main():
     tried = []
     for x, y in ((56, 55), (56, 45), (56, 65), (60, 50)):
         sh_run(XENV + "xdotool mousemove %d %d click --repeat 2 --delay 120 1; echo clicked" % (x, y), 40)
-        time.sleep(9)
-        count = sh_run(XENV + "xdotool search --name 'Install ApexOS' 2>/dev/null | wc -l", 30)
-        tried.append("%d,%d=%s" % (x, y, count))
-        if count.strip() not in ("", "0"):
+        time.sleep(10)
+        count = window_count()
+        tried.append("%d,%d=%s" % (x, y, "unknown" if count is None else count))
+        if count:
             up = True
             break
     notes["tile_clicks"] = "; ".join(tried)
     mon.shot("gui-02-after-tile-click")
-    if not up:
-        # the dock geometry differs on some builds; the tile's own command is
-        # the same thing a click runs, so use it and say so
-        ser.write(XENV + "setsid /usr/local/bin/apex-install >/tmp/apex-install-gui.log 2>&1 &\n")
-        time.sleep(10)
-        mon.shot("gui-02b-installer-launched")
-        up = sh_run(XENV + "xdotool search --name 'Install ApexOS' 2>/dev/null | wc -l", 30)
-        notes["clicked_tile"] = False
-    else:
+    if up:
         notes["clicked_tile"] = True
+    else:
+        # the icon click did not take: open the same window the way the shell's
+        # own shortcut does, through the keyboard, and say which route worked
+        notes["clicked_tile"] = False
+        for _ in range(3):
+            mon.key("meta_l", "i")
+            time.sleep(6)
+            if window_count():
+                up = True
+                break
+        notes["opened_with"] = "Super+I" if up else "nothing"
+        mon.shot("gui-02b-wizard-by-shortcut")
     record("the Install window opens", up, "gui-03-wizard", notes.get("tile_clicks", "")[:120])
     # if anything goes wrong later, the machine's own account of it belongs in
     # the proof, not only a grey picture
@@ -445,7 +473,9 @@ def main():
         if shot is None:
             continue
         frames.append(str(shot))
-        data = Image.open(shot).convert("L").tobytes()
+        # the clock in the bar changes every minute, so compare only the part of
+        # the screen that a person is watching
+        data = Image.open(shot).convert("L").crop((0, 0, 1000, 620)).tobytes()
         same = same + 1 if data == last else 0
         last = data
         if i > 2 and same >= 6:
@@ -482,13 +512,7 @@ def main():
             if spread > 40:
                 break
     final = mon.shot("gui-08-installed-desktop")
-    lit = False
-    if final is not None:
-        try:
-            data = Image.open(final).convert("L")
-            lit = (max(data.getdata()) - min(data.getdata())) > 40
-        except Exception:
-            lit = False
+    lit = looks_like_desktop(final)
     record("the installed system boots to a desktop", lit, "gui-08-installed-desktop",
            "frame %s" % ("has content" if lit else "is blank"))
     passed = all(c["passed"] for c in checks)
