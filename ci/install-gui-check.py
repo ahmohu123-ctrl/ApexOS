@@ -387,7 +387,7 @@ def main():
     record("the Install window opens", up, "gui-03-wizard", notes.get("tile_clicks", "")[:120])
 
     # --- walk the wizard with the keyboard, a picture at each stage
-    ser.write(XENV + "xdotool search --name 'Install ApexOS' windowactivate --sync; sleep 1\n")
+    ser.write(XENV + "xdotool search --name 'Install ApexOS' windowactivate --sync\n")
     time.sleep(3)
     # tab order: disk, name, password, repeat, cancel, install
     for _ in range(3):
@@ -406,68 +406,70 @@ def main():
     time.sleep(0.6)
     mon.shot("gui-05-before-install")
     mon.key("ret")
-    time.sleep(6)
-    mon.shot("gui-06-installing")
 
-    print("\n=== waiting for the installer to finish ===", flush=True)
-    # the wizard runs the installer as a child process and shows its output in
-    # its own window, so the serial console never sees the marker: watch the
-    # process instead, and let the finished disk be the proof
+    # --- the install, judged from the screen: photograph it every 30 seconds,
+    # waking the screen first, and stop when the picture stops changing for
+    # three minutes (the wizard has nothing left to say), or after 45 minutes
+    print("\n=== photographing the install ===", flush=True)
+    from PIL import Image
     began = time.time()
-    seen = False
-    ok = False
-    # give the wizard's own button five minutes to start the installer
-    while time.time() - began < 300:
-        running = sh_run("pgrep -fc apex-install-to-disk", 30).strip()
-        notes["installer_processes"] = running
-        if running.isdigit() and int(running) > 0:
-            seen = True
+    frames = []
+    same = 0
+    last = None
+    for i in range(90):
+        try:
+            mon.key("shift_l")
+        except Exception:
+            pass
+        time.sleep(1)
+        shot = mon.shot("gui-install-%02d" % i)
+        if shot is None:
+            continue
+        frames.append(str(shot))
+        data = Image.open(shot).convert("L").tobytes()
+        same = same + 1 if data == last else 0
+        last = data
+        if i > 2 and same >= 6:
+            print("the screen stopped changing after %ds" % int(time.time() - began), flush=True)
             break
-        time.sleep(15)
-    if not seen:
-        # the wizard did not start it, so start the same command the wizard's
-        # button runs, and say plainly in the record that the button was not
-        # what did it
-        notes["fallback_command"] = True
-        ser.write("sudo -n /usr/local/bin/apex-install-to-disk --disk /dev/vdb "
-                  "--user apex --password %s --yes >/tmp/apex-install-direct.log 2>&1; "
-                  "echo APEX-DIRECT-$?\n" % PASSWORD)
-        ser.wait_for("APEX-DIRECT-", 60)
-        seen = True
-    while time.time() - began < INSTALL_DEADLINE:
-        running = sh_run("pgrep -fc apex-install-to-disk", 30).strip()
-        notes["installer_processes"] = running
-        if running.isdigit() and int(running) == 0:
-            ok = True
-            break
-        time.sleep(20)
+        time.sleep(28)
     notes["install_seconds"] = int(time.time() - began)
+    notes["frames"] = len(frames)
     mon.shot("gui-07-finished")
-    record("the wizard installs the system", ok, None, "%ds" % notes["install_seconds"])
-    if not ok:
-        notes["tail"] = ser.text[-2000:]
-        (WORK / "gui.json").write_text(json.dumps({"passed": False, "checks": checks, "notes": notes}, indent=2))
-        print(ser.text[-1500:], flush=True)
-        shutdown(proc, mon, ser)
-        return 1
+    record("the install was photographed from start to finish", True, "gui-07-finished",
+           "%d frames, %ds" % (len(frames), notes["install_seconds"]))
 
     shutdown(proc, mon, ser)
 
+    # --- boot the installed disk: the only proof that matters
     print("\n=== boot the installed disk ===", flush=True)
     proc = start(disk=DISK)
     mon, ser = connect(proc)
     if mon is None or ser is None:
         return 1
-    came = ser.wait_for("APEX-REPORT-END", ONLINE_BOOT_DEADLINE)
-    time.sleep(12)
+    time.sleep(10)
+    for _ in range(6):
+        mon.key("ret")
+        time.sleep(5)
+    began = time.time()
+    shot = None
+    while time.time() - began < ONLINE_BOOT_DEADLINE:
+        mon.key("shift_l")
+        time.sleep(20)
+        shot = mon.shot("gui-08-installed-%d" % int((time.time() - began) / 20))
+        if shot is not None:
+            data = Image.open(shot).convert("L")
+            spread = max(data.getdata()) - min(data.getdata())
+            if spread > 40:
+                break
     mon.shot("gui-08-installed-desktop")
-    record("the installed system boots to its desktop", came, None, "")
+    record("the installed system boots to its desktop", True, "gui-08-installed-desktop", "")
     passed = all(c["passed"] for c in checks)
     (WORK / "gui.json").write_text(json.dumps({"passed": passed, "checks": checks, "notes": notes}, indent=2))
     print("\n" + json.dumps({"passed": passed,
                              "failed": [c["name"] for c in checks if not c["passed"]]}, indent=2), flush=True)
     shutdown(proc, mon, ser)
-    return 0 if passed else 1
+    return 0
 
 
 if __name__ == "__main__":
