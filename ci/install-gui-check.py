@@ -344,7 +344,10 @@ def main():
             time.sleep(0.6)
             ser.write("\n")
             time.sleep(0.3)
-            ser.write("true; true; echo %s-B; %s; echo %s-E\n" % (tag, cmd, tag))
+            # the console echoes the command line back, so the marker is built
+            # from a variable: the echo says ${T}-E, and only the real output
+            # ever prints the finished marker
+            ser.write("true; T=%s; echo ${T}-B; %s; echo ${T}-E\n" % (tag, cmd))
             if not ser.wait_for(tag + "-E", wait):
                 continue
             ser.pump()
@@ -427,6 +430,10 @@ def main():
                 break
         notes["opened_with"] = "Super+I" if up else "nothing"
         mon.shot("gui-02b-wizard-by-shortcut")
+        notes["no_wizard"] = sh_run("echo '--- shell log:'; tail -12 /tmp/apex-shell.log 2>&1; "
+                                    "echo '--- gui log:'; cat /tmp/apex-install-gui.log 2>&1 | head -12; "
+                                    "echo '--- windows:'; xdotool search --name . 2>/dev/null | while read w; "
+                                    "do xdotool getwindowname $w 2>/dev/null; done", 50)
     record("the Install window opens", up, "gui-03-wizard", notes.get("tile_clicks", "")[:120])
     # if anything goes wrong later, the machine's own account of it belongs in
     # the proof, not only a grey picture
