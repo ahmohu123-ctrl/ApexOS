@@ -89,6 +89,29 @@ class Monitor:
     def key(self, *qcodes):
         self.cmd("send-key", keys=[{"type": "qcode", "data": k} for k in qcodes])
 
+    def pointer(self, x, y):
+        """Put the pointer on a pixel without asking the guest's shell to do it.
+
+        The mouse is a relative device, so it is driven into the corner first,
+        where it clamps, and then walked out by exactly the pixels wanted."""
+        for _ in range(3):
+            self.cmd("input-send-event", events=[
+                {"type": "rel", "data": {"axis": "x", "value": -3000}},
+                {"type": "rel", "data": {"axis": "y", "value": -3000}}])
+        if x or y:
+            self.cmd("input-send-event", events=[
+                {"type": "rel", "data": {"axis": "x", "value": x}},
+                {"type": "rel", "data": {"axis": "y", "value": y}}])
+
+    def click(self, times=1, gap=0.08):
+        for _ in range(times):
+            self.cmd("input-send-event", events=[
+                {"type": "btn", "data": {"down": True, "button": "left"}}])
+            time.sleep(gap / 2.0)
+            self.cmd("input-send-event", events=[
+                {"type": "btn", "data": {"down": False, "button": "left"}}])
+            time.sleep(gap)
+
     def shot(self, name):
         ppm = pathlib.Path("/tmp/%s.ppm" % name)
         if ppm.exists():
@@ -413,14 +436,31 @@ def main():
     time.sleep(2)
     mon.shot("gui-02-desktop-alone")
 
+    def differs(first, second, threshold=0.02):
+        """A window opening changes a lot of the screen; the clock does not."""
+        if first is None or second is None:
+            return False
+        try:
+            from PIL import Image, ImageChops
+            a = Image.open(first).convert("L")
+            b = Image.open(second).convert("L")
+            diff = ImageChops.difference(a, b)
+            changed = sum(1 for v in diff.getdata() if v > 30)
+            return changed / float(a.width * a.height) > threshold
+        except Exception:
+            return False
+
     up = False
     tried = []
-    for x, y in ((56, 55), (56, 45), (56, 65), (60, 50)):
-        sh_run(XENV + "xdotool mousemove %d %d click --repeat 2 --delay 120 1; echo clicked" % (x, y), 40)
-        time.sleep(10)
-        count = window_count()
-        tried.append("%d,%d=%s" % (x, y, "unknown" if count is None else count))
-        if count:
+    for x, y in ((56, 55), (52, 32), (56, 70), (60, 45)):
+        before = mon.shot("gui-02-before-%d-%d" % (x, y))
+        mon.pointer(x, y)
+        mon.click(2)
+        time.sleep(9)
+        after = mon.shot("gui-02-after-%d-%d" % (x, y))
+        changed = differs(before, after)
+        tried.append("%d,%d=%s" % (x, y, "changed" if changed else "same"))
+        if changed:
             up = True
             break
     notes["tile_clicks"] = "; ".join(tried)
@@ -432,9 +472,11 @@ def main():
         # own shortcut does, through the keyboard, and say which route worked
         notes["clicked_tile"] = False
         for _ in range(3):
+            before = mon.shot("gui-02b-before-%d" % _)
             mon.key("meta_l", "i")
-            time.sleep(6)
-            if window_count():
+            time.sleep(7)
+            after = mon.shot("gui-02b-after-%d" % _)
+            if differs(before, after):
                 up = True
                 break
         notes["opened_with"] = "Super+I" if up else "nothing"
@@ -454,13 +496,19 @@ def main():
     # the wizard puts the cursor in the first password field when it opens, so
     # the typing lands there without any tabbing: tab once to the repeat field,
     # then twice to reach "Erase the disk and install"
-    ser.write(XENV + "xdotool search --name 'Install ApexOS' windowactivate --sync\n")
+    def type_text(text):
+        """Type through the monitor: the guest's shell is not in this path at
+        all, so a flaky console cannot stop the wizard being walked."""
+        for ch in text:
+            mon.key(ch)
+            time.sleep(0.15)
+
     time.sleep(3)
-    ser.write(XENV + "xdotool type --delay 60 '%s'\n" % PASSWORD)
+    type_text(PASSWORD)
     time.sleep(2)
     mon.key("tab")
     time.sleep(0.8)
-    ser.write(XENV + "xdotool type --delay 60 '%s'\n" % PASSWORD)
+    type_text(PASSWORD)
     time.sleep(2)
     mon.shot("gui-04-wizard-filled")
     mon.key("tab")
