@@ -294,7 +294,10 @@ def main():
     print("\n=== sudo probe ===\n%s" % notes["sudo_probe"], flush=True)
 
     # --- the installer, started from the machine's own console --------------
-    command = ("sudo -n /usr/local/bin/apex-install-to-disk --disk /dev/vda "
+    # the stick is the first virtio drive, so the disk to install onto is the
+    # second one: /dev/vda is the live medium itself and the installer rightly
+    # refuses to wipe it
+    command = ("sudo -n /usr/local/bin/apex-install-to-disk --disk /dev/vdb "
                "--user ahmed --password %s --yes; echo CLIEXIT-$?" % PASSWORD)
     print("\n=== starting the installer: %s" % command, flush=True)
     time.sleep(2)
