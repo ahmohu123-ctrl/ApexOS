@@ -456,7 +456,11 @@ class Shell:
         before = self.window_count()
         try:
             if target == "install-apexos":
+                # the windowed installer first; if it does not put a window up
+                # within five seconds, the same install runs in a terminal so a
+                # click on this icon always ends in an installed machine
                 self.launch("apex-install")
+                GLib.timeout_add(5000, self.installer_fallback)
             elif target.startswith("trash:"):
                 self.launch("thunar trash:///")
             elif os.path.isdir(target):
@@ -467,6 +471,17 @@ class Shell:
             print("desktop icon failed: %s" % exc, flush=True)
         self.wait_for_window(before, cell, spinner, 0)
         return True
+
+    def installer_fallback(self):
+        try:
+            out = subprocess.run(["xdotool", "search", "--name", "Install ApexOS"],
+                                 capture_output=True, text=True, timeout=3).stdout
+        except Exception:
+            out = ""
+        if not out.split():
+            self.launch("xfce4-terminal --title Install-ApexOS -x "
+                        "/usr/local/bin/apex-install-console")
+        return False
 
     def window_count(self):
         try:
