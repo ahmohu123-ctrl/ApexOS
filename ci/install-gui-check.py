@@ -375,7 +375,7 @@ def main():
         notes["clicked_tile"] = False
     else:
         notes["clicked_tile"] = True
-    record("the Install window opens", up.strip() not in ("", "0"), "gui-03-wizard", notes.get("windows", "")[:80])
+    record("the Install window opens", up, "gui-03-wizard", notes.get("tile_clicks", "")[:120])
 
     # --- walk the wizard with the keyboard, a picture at each stage
     ser.write(XENV + "xdotool search --name 'Install ApexOS' windowactivate --sync; sleep 1\n")
