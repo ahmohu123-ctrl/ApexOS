@@ -1,0 +1,173 @@
+
+Debian GNU/Linux 12 apex ttyS0
+
+apex login: apex (automatic login)
+
+Linux apex 6.1.0-59-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.195-1 (2026-12-16) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hapex@apex:~$ pgrep -c xfce4-session; echo APEXSESS-$?
+[?2004l0
+APEXSESS-1
+[?2004hapex@apex:~$ APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-26T06:37:45Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+ok   /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+overlay         1.5G   22M  1.5G   2% /
+--- boots seen ---
+2026-12-26T06:37:45Z boot on 6.1.0-59-amd64 apex
+Sat Dec 26 06:37:45 AM UTC 2026
+--- display ---
+Screen 0: minimum 320 x 200, current 1344 x 756, maximum 8192 x 8192
+Virtual-1 connected primary 1344x756+0+0 (normal left inverted right x axis y axis) 341mm x 192mm
+   1344x756      75.00*+
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            2971         327        2348          21         460        2644
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        3043248 kB
+MemFree:         2404700 kB
+MemAvailable:    2707584 kB
+Buffers:            2444 kB
+Cached:           447300 kB
+SReclaimable:      21792 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
+--- theme ---
+/usr/share/themes/APEX/xfwm4/themerc
+--- session ---
+1246 /usr/lib/xorg/Xorg :0 -seat seat0 -auth /var/run/lightdm/root/:0 -nolisten tcp vt7 -novtswitch
+1353 picom --config /etc/xdg/picom/picom.conf
+1709 xfdesktop --reload
+--- running services ---
+cron.service
+dbus.service
+getty@tty1.service
+lightdm.service
+NetworkManager.service
+serial-getty@ttyS0.service
+systemd-journald.service
+systemd-logind.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1000.service
+wpa_supplicant.service
+--- wallpaper ---
+total 513
+-rw-r--r-- 1 root root 115364 Dec 26 01:41 apex-default.jpg
+-rw-r--r-- 1 root root 409507 Dec 26 01:41 apex-wallpaper.png
+Failed to init libxfconf: Error spawning command line “dbus-launch --autolaunch=210a179de4984af7bb51b82c7c490355 --binary-syntax --close-stderr”: Child process exited with code 1.
+--- windows ---
+--- welcome ---
+-rwxr-xr-x 1 root root 28407 Dec 26 01:41 /usr/local/bin/apex-oobe
+welcome: will run on this login
+--- shell ---
+-rwxr-xr-x 1 root root  2237 Dec 26 01:41 /usr/local/bin/apex-session-start
+-rwxr-xr-x 1 root root 43984 Dec 26 01:41 /usr/local/bin/apex-shell
+--- session trace ---
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace1/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg --create -t string
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-style -s 5 --create -t int
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-show -s true --create -t bool
++ grep -E image-path$|last-image$
++ xfconf-query -c xfdesktop -p /backdrop/screen0 -l
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitor0/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorLVDS-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual0/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /desktop-icons/show-home -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-filesystem -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-removable -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-trash -s false --create -t bool
++ xfdesktop --reload
+--- /tmp apex logs ---
+-rw-r--r-- 1 apex apex   172 Dec 26 06:37 /tmp/apex-picom.log
+-rw-r--r-- 1 apex apex 10853 Dec 26 06:37 /tmp/apex-session.log
+-rw-r--r-- 1 apex apex  1451 Dec 26 06:37 /tmp/apex-shell.log
+--- shell log ---
+    ^^^^^^^
+  File "/usr/local/bin/apex-shell", line 186, in __init__
+    self.build_bar()
+  File "/usr/local/bin/apex-shell", line 758, in build_bar
+    centre.pack_start(self.dock_icon(icon, cmd, klass), False, False, 0)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/bin/apex-shell", line 845, in dock_icon
+    self.running_watch.append((cmd, klass, holder, image, mark))
+    ^^^^^^^^^^^^^^^^^^
+AttributeError: 'Shell' object has no attribute 'running_watch'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/bin/apex-shell", line 1052, in <module>
+    main()
+  File "/usr/local/bin/apex-shell", line 1045, in main
+    with open("/var/log/apex-shell.log", "a") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/var/log/apex-shell.log'
+--- picom log ---
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+--- top rss (KiB) ---
+76184 Xorg
+61684 picom
+28444 unattended-upgr
+26044 xfdesktop
+21324 NetworkManager
+11996 systemd
+10368 systemd
+ 9672 pulseaudio
+ 9296 systemd-journal
+ 8100 xfconfd
+ 8024 systemd-logind
+ 7744 lightdm
+ 7000 lightdm
+ 6016 wpa_supplicant
+ 5832 systemd-udevd
+APEX-REPORT-END
+DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority timeout 15 /usr/local/bin/apex-install 2>&1 | head -60; echo APEXDIAG-$?
+[?2004l

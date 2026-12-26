@@ -1,0 +1,135 @@
+=== the installer, run by hand, its own words ===
+n0/monitorVirtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/monitorVirtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/image-path -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace0/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace1/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace2/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /backdrop/screen0/Virtual-1/workspace3/last-image -s /usr/share/backgrounds/apex/apex-default.jpg
++ xfconf-query -c xfdesktop -p /desktop-icons/show-home -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-filesystem -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-removable -s false --create -t bool
++ xfconf-query -c xfdesktop -p /desktop-icons/show-trash -s false --create -t bool
++ xfdesktop --reload
+--- /tmp apex logs ---
+-rw-r--r-- 1 apex apex   172 Dec 26 06:37 /tmp/apex-picom.log
+-rw-r--r-- 1 apex apex 10853 Dec 26 06:37 /tmp/apex-session.log
+-rw-r--r-- 1 apex apex  1451 Dec 26 06:37 /tmp/apex-shell.log
+--- shell log ---
+    ^^^^^^^
+  File "/usr/local/bin/apex-shell", line 186, in __init__
+    self.build_bar()
+  File "/usr/local/bin/apex-shell", line 758, in build_bar
+    centre.pack_start(self.dock_icon(icon, cmd, klass), False, False, 0)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/bin/apex-shell", line 845, in dock_icon
+    self.running_watch.append((cmd, klass, holder, image, mark))
+    ^^^^^^^^^^^^^^^^^^
+AttributeError: 'Shell' object has no attribute 'running_watch'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/bin/apex-shell", line 1052, in <module>
+    main()
+  File "/usr/local/bin/apex-shell", line 1045, in main
+    with open("/var/log/apex-shell.log", "a") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/var/log/apex-shell.log'
+--- picom log ---
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+Xlib: ignoring invalid extension event 161
+--- top rss (KiB) ---
+76184 Xorg
+61684 picom
+28444 unattended-upgr
+26044 xfdesktop
+21324 NetworkManager
+11996 systemd
+10368 systemd
+ 9672 pulseaudio
+ 9296 systemd-journal
+ 8100 xfconfd
+ 8024 systemd-logind
+ 7744 lightdm
+ 7000 lightdm
+ 6016 wpa_supplicant
+ 5832 systemd-udevd
+APEX-REPORT-END
+DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority timeout 15 /usr/local/bin/apex-install 2>&1 | head -60; echo -$?
+[?2004l
+
+=== the installer, straight to the console ===
+
+
+=== autostart files ===
+
+
+=== run the session script by hand ===
+
+
+=== shell log after that ===
+
+
+=== setsid present ===
+
+
+=== xsession errors autostart ===
+
+
+=== xfce session props ===
+
+
+=== autostart entry ===
+
+
+=== session script ===
+
+
+=== session log ===
+
+
+=== shell log ===
+
+
+=== xsession errors ===
+
+
+=== lightdm log ===
+
+
+=== lightdm conf ===
+
+
+=== processes ===
+
+
+=== windows ===
+
+
+=== desktop session ===
+
+
+=== the patch disc ===
+PEXDIAG-$?
+ps -eo rss,comm --sort=-rss | head -20; echo APEXDIAG-$?
+DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority xdotool search --name . 2>&1 | wc -l; echo APEXDIAG-$?
+DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority xprop -root _NET_SUPPORTING_WM_CHECK 2>&1; echo APEXDIAG-$?
+mkdir -p /mnt/patch; sudo mount -o ro /dev/sr0 /mnt/patch; sudo cp /mnt/patch/apex-shell /usr/local/bin/apex-shell && sudo cp /mnt/patch/apex-install /usr/local/bin/apex-install && sudo chmod 0755 /usr/local/bin/apex-shell /usr/local/bin/apex-install && echo PATCHED; sudo umount /mnt/patch; echo APEXPATCH-$?
+
+(apex-install:1801): dbind-WARNING **: 06:38:25.137: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+
+=== the fixed shell's own log ===
+tail -20 /tmp/apex-shell-run.log 2>&1; echo '---'; tail -8 /tmp/apex-shell.log 2>&1; echo APEXSHELLLOG-$?
+
+
+=== after the click ===
+Terminated
+APEXDIAG-143
+[?2004hapex@apex:~$ DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority timeout 10 /usr/local/bin/apex-install 2>&1; echo APEXDIAG-$?
+[?2004l
+(apex-install:1818): dbind-[1;33mWARNING[0m **: [34m06:38:40.130[0m: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+pgrep -af 'apex-shell|apex-install' ; echo '--- gui log:'; cat /tmp/apex-install-gui.log 2>&1 | head -20; echo APEXPS-$?
