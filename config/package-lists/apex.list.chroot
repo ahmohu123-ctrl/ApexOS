@@ -2,7 +2,8 @@
 # --- desktop shell: XFCE core only ---
 xfce4-session
 xfwm4
-xfdesktop4
+# xfdesktop is deliberately absent: the shell draws the desktop and its
+# icons, and xfdesktop's window would sit above them and swallow the clicks
 xfce4-settings
 xfconf
 libxfce4ui-utils
