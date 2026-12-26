@@ -278,6 +278,11 @@ pgrep -a -f '[a]pex-shell|[p]icom' || true
 # hand the rest of the session to XFCE: the window manager, the settings daemon
 # and the welcome run from here, and this process becomes the session
 export XDG_CURRENT_DESKTOP=XFCE
+# xfce4-session starts xfdesktop, whose desktop window lands above the shell's
+# icon window: the icons are visible through it, but the clicks hit xfdesktop
+# and the double-click never reaches them. The shell is the desktop here, so
+# xfdesktop is taken back out once the session is up.
+( sleep 8; pkill -f xfdesktop ) &
 exec xfce4-session
 EOF
 chmod 0755 "$INC/usr/local/bin/apex-session-start"
