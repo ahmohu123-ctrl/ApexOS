@@ -101,10 +101,13 @@ class Monitor:
         if ppm.exists():
             try:
                 from PIL import Image
-                Image.open(ppm).convert("RGB").save(WORK / ("%s.png" % name))
-                print("screenshot: %s" % (WORK / ("%s.png" % name)), flush=True)
+                out = WORK / ("%s.png" % name)
+                Image.open(ppm).convert("RGB").save(out)
+                print("screenshot: %s" % out, flush=True)
+                return out
             except Exception as exc:
                 print("screenshot failed: %s" % exc, flush=True)
+        return None
 
     def cmd(self, name, **args):
         msg = {"execute": name}
@@ -462,8 +465,16 @@ def main():
             spread = max(data.getdata()) - min(data.getdata())
             if spread > 40:
                 break
-    mon.shot("gui-08-installed-desktop")
-    record("the installed system boots to its desktop", True, "gui-08-installed-desktop", "")
+    final = mon.shot("gui-08-installed-desktop")
+    lit = False
+    if final is not None:
+        try:
+            data = Image.open(final).convert("L")
+            lit = (max(data.getdata()) - min(data.getdata())) > 40
+        except Exception:
+            lit = False
+    record("the installed system boots to a desktop", lit, "gui-08-installed-desktop",
+           "frame %s" % ("has content" if lit else "is blank"))
     passed = all(c["passed"] for c in checks)
     (WORK / "gui.json").write_text(json.dumps({"passed": passed, "checks": checks, "notes": notes}, indent=2))
     print("\n" + json.dumps({"passed": passed,
