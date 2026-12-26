@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Install ApexOS the way that already works, and photograph it.
 
+Run 5: the machine is asked about sudo before the installer is blamed.
+
 The window is not in this path at all: the installer that the chain runs proved
 is started from the machine's own console, the screen is photographed while it
 works, and then the machine is rebooted with the stick taken away. If the
