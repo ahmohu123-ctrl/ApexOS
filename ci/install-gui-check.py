@@ -318,7 +318,16 @@ def main():
         stop(proc, mon)
         return 1
     time.sleep(8)
-    mon.shot("gui-01-desktop")
+    desk = mon.shot("gui-01-desktop")
+    desk_lit = False
+    if desk is not None:
+        try:
+            from PIL import Image
+            data = Image.open(desk).convert("L")
+            desk_lit = (max(data.getdata()) - min(data.getdata())) > 40
+        except Exception:
+            desk_lit = False
+    notes_desk = desk_lit
 
     XENV = ("export DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority "
             "XDG_CURRENT_DESKTOP=XFCE; ")
@@ -350,6 +359,9 @@ def main():
                 pass
             time.sleep(2)
             mon.shot(shot)
+
+    record("the live desktop draws at all", notes_desk, None,
+           "frame %s" % ("has content" if notes_desk else "is blank"))
 
     # --- the Install tile on the desktop, clicked the way a person clicks it
     tile = sh_run(XENV + "xdotool search --name . 2>/dev/null | while read w; do "
@@ -388,18 +400,22 @@ def main():
     else:
         notes["clicked_tile"] = True
     record("the Install window opens", up, "gui-03-wizard", notes.get("tile_clicks", "")[:120])
+    # if anything goes wrong later, the machine's own account of it belongs in
+    # the proof, not only a grey picture
+    notes["after_click"] = sh_run("pgrep -af 'apex-shell|apex-install|xfwm4' ; "
+                                  "echo '--- shell log:'; tail -12 /tmp/apex-shell.log 2>&1; "
+                                  "echo '--- gui log:'; cat /tmp/apex-install-gui.log 2>&1 | head -12", 40)
 
     # --- walk the wizard with the keyboard, a picture at each stage
+    # the wizard puts the cursor in the first password field when it opens, so
+    # the typing lands there without any tabbing: tab once to the repeat field,
+    # then twice to reach "Erase the disk and install"
     ser.write(XENV + "xdotool search --name 'Install ApexOS' windowactivate --sync\n")
     time.sleep(3)
-    # tab order: disk, name, password, repeat, cancel, install
-    for _ in range(3):
-        mon.key("tab")
-        time.sleep(0.6)
     ser.write(XENV + "xdotool type --delay 60 '%s'\n" % PASSWORD)
     time.sleep(2)
     mon.key("tab")
-    time.sleep(0.6)
+    time.sleep(0.8)
     ser.write(XENV + "xdotool type --delay 60 '%s'\n" % PASSWORD)
     time.sleep(2)
     mon.shot("gui-04-wizard-filled")
