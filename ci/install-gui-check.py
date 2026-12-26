@@ -114,6 +114,13 @@ class Monitor:
             time.sleep(gap)
 
     def shot(self, name):
+        # the screen blanks on its own and photographs black, which once looked
+        # exactly like a window opening; wake it before every frame
+        try:
+            self.key("shift_l")
+        except Exception:
+            pass
+        time.sleep(0.6)
         ppm = pathlib.Path("/tmp/%s.ppm" % name)
         if ppm.exists():
             ppm.unlink()
