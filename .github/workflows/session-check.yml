@@ -45,9 +45,18 @@ jobs:
       - name: Install QEMU and tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils python3-pil
+          sudo apt-get install -y qemu-system-x86 qemu-utils python3-pil xorriso
+
+      - name: Cut a small disc with the file under test
+        run: |
+          mkdir -p /tmp/patch
+          install -m 0755 ci/apex-install-gui.py /tmp/patch/apex-install
+          xorriso -as mkisofs -quiet -o /tmp/patch.iso /tmp/patch
+          ls -l /tmp/patch.iso
 
       - name: Ask the machine
+        env:
+          APEX_PATCH_ISO: /tmp/patch.iso
         run: |
           ISO=$(ls /tmp/iso/*.iso | head -1)
           python3 ci/session-check.py "$ISO"
