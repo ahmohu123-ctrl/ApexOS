@@ -454,22 +454,20 @@ def main():
     # first, does a click reach the desktop at all? the start button opens the
     # launcher card, which is a change anyone can see
     start_before = mon.shot("gui-02-start-before")
-    mon.pointer(18, 735)
-    mon.click(1)
+    sh_run(XENV + "xdotool mousemove 18 735 click 1; echo clicked", 40)
     time.sleep(3)
     start_after = mon.shot("gui-02-start-after")
     notes["input_works"] = differs(start_before, start_after)
-    notes["pointer_reply"] = str(getattr(mon, "last_reply", ""))[:300]
-    print("pointer reply: %s" % notes["pointer_reply"], flush=True)
-    mon.click(1)          # close it again
+    print("start button opened the menu: %s" % notes["input_works"], flush=True)
+    sh_run(XENV + "xdotool mousemove 18 735 click 1; echo closed", 40)
     time.sleep(2)
 
     up = False
     tried = []
     for x, y in ((56, 55), (52, 32), (56, 70), (60, 45)):
         before = mon.shot("gui-02-before-%d-%d" % (x, y))
-        mon.pointer(x, y)
-        mon.click(2)
+        sh_run(XENV + "xdotool mousemove %d %d click --repeat 2 --delay 120 1; echo clicked"
+               % (x, y), 40)
         time.sleep(9)
         after = mon.shot("gui-02-after-%d-%d" % (x, y))
         changed = differs(before, after)
