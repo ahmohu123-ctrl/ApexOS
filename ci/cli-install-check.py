@@ -279,6 +279,18 @@ def main():
     record("the live desktop draws", looks_like_desktop(desk), "cli-01-desktop",
            "frame is a desktop" if looks_like_desktop(desk) else "frame is not a desktop")
 
+    # --- why sudo might refuse: ask the machine before blaming the installer --
+    probe = ("id; echo ---; sudo -n id -u; echo SUDOID-$?; echo ---; "
+             "cat /etc/sudoers.d/10-apex-live 2>&1; echo ---; ls -l /etc/sudoers.d/ 2>&1; "
+             "echo ---; sudo -n -l 2>&1 | head -20; echo SUDOPROBE-END")
+    ser.write("\n")
+    time.sleep(1)
+    ser.write(probe + "\n")
+    ser.wait_for("SUDOPROBE-END", 90)
+    ser.pump()
+    notes["sudo_probe"] = ser.text[-2000:]
+    print("\n=== sudo probe ===\n%s" % notes["sudo_probe"], flush=True)
+
     # --- the installer, started from the machine's own console --------------
     command = ("sudo -n /usr/local/bin/apex-install-to-disk --disk /dev/vda "
                "--user ahmed --password %s --yes; echo CLIEXIT-$?" % PASSWORD)
