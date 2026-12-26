@@ -38,8 +38,23 @@ textview { background: #0f1520; color: %(fg)s; font-family: monospace; font-size
 """ % {"bg": BG, "card": CARD, "fg": FG, "dim": DIM, "accent": ACCENT, "danger": DANGER}
 
 
+def live_medium():
+    """The disk the live system is running from. It must never be offered as a
+    place to install: that is the USB stick in his hand."""
+    try:
+        with open("/proc/mounts") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) > 1 and parts[1] == "/run/live/medium":
+                    return re.sub(r"\d+$", "", parts[0])
+    except Exception:
+        pass
+    return ""
+
+
 def disks():
     out = []
+    skip = live_medium()
     try:
         text = subprocess.run(["lsblk", "-dpno", "NAME,SIZE,MODEL,TRAN"],
                               capture_output=True, text=True, timeout=6).stdout
@@ -47,7 +62,7 @@ def disks():
         return out
     for line in text.splitlines():
         parts = line.split(None, 3)
-        if len(parts) >= 2:
+        if len(parts) >= 2 and parts[0] != skip:
             out.append((parts[0], parts[1], parts[2] if len(parts) > 2 else ""))
     return out
 
