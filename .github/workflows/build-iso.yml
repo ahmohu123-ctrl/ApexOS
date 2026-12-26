@@ -9,6 +9,10 @@ on:
       - 'config/**'
       - 'ci/provision.sh'
       - 'ci/build-in-container.sh'
+      - 'ci/boot-test.py'
+      - 'ci/brand-boot-menus.py'
+      - 'ci/make-apex-deb.sh'
+      - '.github/workflows/build-iso.yml'
       - 'ci/make-assets.py'
       # every script provision.sh installs into the image: a change to one of
       # these is a change to what the ISO ships, so it has to rebuild
