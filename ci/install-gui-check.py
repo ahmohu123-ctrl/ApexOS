@@ -17,6 +17,27 @@ import subprocess
 import sys
 import time
 
+ANSI = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]")
+
+
+def clean_lines(text):
+    """The guest's console wraps its output in escape sequences, so the markers
+    never match as plain lines until those are gone."""
+    return ANSI.sub("", text).replace("\r", "").split("\n")
+
+
+def marker_body(text, tag):
+    lines = clean_lines(text)
+    starts = [i for i, l in enumerate(lines) if l.strip() == tag + "-B"]
+    ends = [i for i, l in enumerate(lines) if l.strip() == tag + "-E"]
+    if not starts or not ends:
+        return ""
+    i = starts[-1]
+    j = max([e for e in ends if e > i] or [-1])
+    if j <= i:
+        return ""
+    return "\n".join(lines[i + 1:j]).strip()
+
 ISO = sys.argv[1]
 STICK = "/tmp/apex-gui-stick.img"
 DISK = "/tmp/apex-gui.img"
@@ -309,16 +330,7 @@ def main():
         ser.write("echo %s-B; %s; echo %s-E\n" % (tag, tag, tag))
         ser.wait_for(tag + "-E", wait)
         ser.pump()
-        lines = ser.text.replace("\r", "").split("\n")
-        starts = [i for i, l in enumerate(lines) if l.strip() == tag + "-B"]
-        ends = [i for i, l in enumerate(lines) if l.strip() == tag + "-E"]
-        if not starts or not ends:
-            return ""
-        i = starts[-1]
-        j = max([e for e in ends if e > i] or [-1])
-        if j <= i:
-            return ""
-        return "\n".join(lines[i + 1:j]).strip()
+        return marker_body(ser.text, tag)
 
     def record(name, ok, shot=None, detail=""):
         checks.append({"name": name, "passed": bool(ok), "detail": detail})
