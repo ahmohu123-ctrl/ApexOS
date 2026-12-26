@@ -331,6 +331,16 @@ def main():
 
     shutdown(proc, mon, ser)
 
+    if not finished:
+        # nothing was installed, so booting the disk would only prove that an
+        # empty disk does not boot: stop here and say why
+        record("the installed system boots to a desktop", False, "cli-02-after-install",
+               "the installer did not finish, so there was nothing to boot")
+        (WORK / "cli.json").write_text(json.dumps({"passed": False, "checks": checks,
+                                                   "notes": notes}, indent=2))
+        print("\nthe installer did not finish; not booting an empty disk", flush=True)
+        return 1
+
     # --- the machine without the stick: the only proof that matters ---------
     print("\n=== boot the installed disk ===", flush=True)
     proc = start(disk=True)
