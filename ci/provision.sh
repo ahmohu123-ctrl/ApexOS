@@ -413,6 +413,9 @@ EOF
 say "installing the installer"
 install -m 0755 "$ROOT/ci/apex-installer.sh" "$INC/usr/local/bin/apex-install-to-disk"
 install -m 0755 "$ROOT/ci/apex-install-gui.py" "$INC/usr/local/bin/apex-install"
+# the same install, asked two questions in a terminal window: the route that is
+# proven to work, and the fallback if the windowed one will not open
+install -m 0755 "$ROOT/ci/apex-install-console.sh" "$INC/usr/local/bin/apex-install-console"
 
 cat > "$INC/usr/share/applications/apex-install.desktop" <<'EOF'
 [Desktop Entry]
