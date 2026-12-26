@@ -11,6 +11,7 @@ picture of that boot is a desktop, he can install ApexOS today.
 import json
 import os
 import pathlib
+import re
 import socket
 import subprocess
 import sys
@@ -310,11 +311,13 @@ def main():
     finished = False
     while time.time() - began < INSTALL_DEADLINE:
         ser.pump()
-        if "CLIEXIT-" in ser.text:
-            # only a zero exit means the installer did its job; any other
-            # number is the installer refusing, and booting the disk then
-            # proves nothing
-            finished = "CLIEXIT-0" in ser.text
+        # the console echoes the command line back, so a plain substring match
+        # finds the marker in the echo and calls the install finished four
+        # seconds in; only a line that is exactly CLIEXIT-<number> is the
+        # installer's own exit
+        found = re.search(r"(?m)^CLIEXIT-(\d+)\s*$", ser.text.replace("\r", ""))
+        if found:
+            finished = found.group(1) == "0"
             break
         if frames < 60 and int(time.time() - began) >= frames * 60:
             mon.shot("cli-install-%02d" % frames)
