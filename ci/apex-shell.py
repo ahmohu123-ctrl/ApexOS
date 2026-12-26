@@ -228,6 +228,7 @@ class Shell:
             return
         for child in list(centre.get_children()):
             child.destroy()
+        self.running_watch = []
         for icon, cmd, klass in DOCK:
             centre.pack_start(self.dock_icon(icon, cmd, klass), False, False, 0)
         for cmd in self.pinned:
@@ -235,6 +236,7 @@ class Shell:
                 continue
             centre.pack_start(self.dock_icon(cmd, cmd, cmd), False, False, 0)
         centre.show_all()
+        GLib.timeout_add(1500, self.poll_running)
 
     def css(self):
         k = self.k
@@ -269,6 +271,9 @@ class Shell:
         .tile:hover {{ background-color: rgba(255,255,255,0.07); }}
         .tile label {{ color: {FG}; font-family: Carlito, Noto Sans; font-size: {self.s(8)}px; }}
         .tile.missing label {{ color: {FG_DIM}; }}
+        .running-mark {{ background-color: {ACCENT}; border-radius: 2px; }}
+        .running {{ box-shadow: 0 0 {self.s(9)}px {self.s(2)}px rgba(47,191,113,0.55);
+                    border-radius: {self.s(10)}px; }}
         #recent-name {{ color: {FG}; font-family: Carlito, Noto Sans; font-size: {self.s(10)}px; }}
         #recent-meta {{ color: {FG_DIM}; font-family: Carlito, Noto Sans; font-size: {self.s(8)}px; }}
         #chip-name {{ color: {FG}; font-family: Carlito, Noto Sans; font-size: {self.s(10)}px; }}
@@ -816,7 +821,41 @@ class Shell:
             self.animate(image, base + self.s(3), base)
         holder.connect("enter-notify-event", enter)
         holder.connect("leave-notify-event", leave)
-        return holder
+
+        # Windows puts a mark under a running program's icon. The mark and the
+        # glow come from a poll of the process itself, so they go away when the
+        # program closes, whatever closed it.
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self.s(2))
+        column.pack_start(holder, False, False, 0)
+        mark = Gtk.DrawingArea()
+        mark.set_size_request(self.s(18), self.s(3))
+        mark.get_style_context().add_class("running-mark")
+        column.pack_start(mark, False, False, 0)
+        column.show_all()
+        mark.hide()
+        if cmd is not None and present:
+            self.running_watch.append((cmd, klass, holder, image, mark))
+        return column
+
+    def poll_running(self):
+        """A small green bar under the icon, and a green glow around it, for
+        every program that is actually running."""
+        for cmd, klass, holder, image, mark in getattr(self, "running_watch", []):
+            try:
+                out = subprocess.run(["xdotool", "search", "--class", klass],
+                                     capture_output=True, text=True, timeout=3).stdout
+                live = bool(out.split())
+            except Exception:
+                live = False
+            ctx = holder.get_style_context()
+            showing = mark.get_visible()
+            if live and not showing:
+                mark.show()
+                ctx.add_class("running")
+            elif not live and showing:
+                mark.hide()
+                ctx.remove_class("running")
+        return True
 
     def animate(self, image, start, end, step=0, steps=4):
         if step > steps:
