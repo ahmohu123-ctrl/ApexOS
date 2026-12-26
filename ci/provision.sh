@@ -428,7 +428,7 @@ EOF
 # a live session may run the installer without a password; the installed
 # system gets its own account and its own password
 cat > "$INC/etc/sudoers.d/10-apex-live" <<'EOF'
-%sudo ALL=(ALL) NOPASSWD: /usr/local/bin/apex-install-to-disk, /usr/sbin/apex-install-to-disk, /usr/local/bin/apex-update-run, /usr/local/bin/apex-autologin, /usr/local/bin/apex-games-install
+apex ALL=(ALL) NOPASSWD: /usr/local/bin/apex-install-to-disk, /usr/sbin/apex-install-to-disk, /usr/local/bin/apex-update-run, /usr/local/bin/apex-autologin, /usr/local/bin/apex-games-install
 EOF
 chmod 0440 "$INC/etc/sudoers.d/10-apex-live"
 
