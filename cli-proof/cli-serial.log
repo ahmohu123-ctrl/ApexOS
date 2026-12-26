@@ -1,0 +1,33 @@
+APEX-REPORT-BEGIN
+--- proof file ---
+written on the first boot at 2026-12-26T14:04:46Z
+--- installed pieces ---
+ok   /usr/local/bin/apex-shell
+ok   /usr/local/bin/apex-settings
+ok   /usr/local/bin/apex-session-start
+ok   /usr/share/applications/apex-settings.desktop
+MISS /usr/share/applications/apex-install.desktop
+ok   /usr/share/backgrounds/apex/apex-default.jpg
+ok   /usr/local/bin/apex-install-to-disk
+ok   /opt/brave.com/brave/brave
+ok   /usr/share/themes/APEX/xfwm4/themerc
+--- disk ---
+/dev/vda3        20G  4.9G   14G  27% /
+--- boots seen ---
+2026-12-26T14:04:46Z boot on 6.1.0-59-amd64 apex
+Sat Dec 26 14:04:46 UTC 2026
+--- display ---
+--- free -m ---
+               total        used        free      shared  buff/cache   available
+Mem:            2971         444        2384           6         292        2527
+Swap:              0           0           0
+--- meminfo ---
+MemTotal:        3043248 kB
+MemFree:         2441672 kB
+MemAvailable:    2587880 kB
+Buffers:           21160 kB
+Cached:           255772 kB
+SReclaimable:      22120 kB
+--- brave ---
+Brave Browser 159.1.101.68 
+-rw-r--r-- 1 root root 1420432 Dec 22 01:32 /opt/brave.com/brave/locales/ar.pak
