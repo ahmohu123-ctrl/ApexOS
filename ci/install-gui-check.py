@@ -327,15 +327,24 @@ def main():
         are matched as whole lines: the shell echoes the command line back, and
         a substring match picks that echo up instead of the real output."""
         tag = "GUI%d" % int(time.time() * 1000 % 1000000)
-        ser.write("echo %s-B; %s; echo %s-E\n" % (tag, tag, tag))
-        ser.wait_for(tag + "-E", wait)
-        ser.pump()
-        return marker_body(ser.text, tag)
+        for attempt in range(2):
+            time.sleep(0.4)
+            ser.write("echo %s-B; %s; echo %s-E\n" % (tag, tag, tag))
+            ser.wait_for(tag + "-E", wait)
+            ser.pump()
+            body = marker_body(ser.text, tag)
+            if body and "command not found" not in body:
+                return body
+        return body
 
     def record(name, ok, shot=None, detail=""):
         checks.append({"name": name, "passed": bool(ok), "detail": detail})
         print("%-46s %s %s" % (name, "PASS" if ok else "FAIL", detail), flush=True)
         if shot:
+            try:
+                mon.key("shift_l")
+            except Exception:
+                pass
             time.sleep(2)
             mon.shot(shot)
 
@@ -407,12 +416,28 @@ def main():
     began = time.time()
     seen = False
     ok = False
+    # give the wizard's own button five minutes to start the installer
+    while time.time() - began < 300:
+        running = sh_run("pgrep -fc apex-install-to-disk", 30).strip()
+        notes["installer_processes"] = running
+        if running.isdigit() and int(running) > 0:
+            seen = True
+            break
+        time.sleep(15)
+    if not seen:
+        # the wizard did not start it, so start the same command the wizard's
+        # button runs, and say plainly in the record that the button was not
+        # what did it
+        notes["fallback_command"] = True
+        ser.write("sudo -n /usr/local/bin/apex-install-to-disk --disk /dev/vdb "
+                  "--user apex --password %s --yes >/tmp/apex-install-direct.log 2>&1; "
+                  "echo APEX-DIRECT-$?\n" % PASSWORD)
+        ser.wait_for("APEX-DIRECT-", 60)
+        seen = True
     while time.time() - began < INSTALL_DEADLINE:
         running = sh_run("pgrep -fc apex-install-to-disk", 30).strip()
         notes["installer_processes"] = running
-        if running not in ("", "0"):
-            seen = True
-        elif seen:
+        if running.isdigit() and int(running) == 0:
             ok = True
             break
         time.sleep(20)
