@@ -1,0 +1,68 @@
+name: cli-install-check
+# The install path that already works, photographed end to end: the machine's
+# own console starts the installer, the screen is photographed while it works,
+# and then the machine is booted with the stick taken away.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to install from, such as build-139'
+        required: false
+        type: string
+  push:
+    paths:
+      - '.github/workflows/cli-install.yml'
+      - 'ci/cli-install-check.py'
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the ISO from the newest build release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/iso
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release list --limit 30 --json tagName \
+              --jq '[.[] | select(.tagName|startswith("build-"))][0].tagName')
+          fi
+          echo "using release $TAG"
+          gh release download "$TAG" -p '*.iso' -D /tmp/iso
+          ls -lh /tmp/iso
+
+      - name: Install QEMU and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils python3-pil
+
+      - name: Install from the console and boot the disk
+        run: |
+          ISO=$(ls /tmp/iso/*.iso | head -1)
+          python3 ci/cli-install-check.py "$ISO"
+
+      - name: Publish the proof
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/out
+          cp -r cli-proof /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q .
+          git config user.email "apex@localhost"
+          git config user.name "ApexOS"
+          git checkout -q -b proof-cli
+          git add -A
+          git commit -q -m "install from the console" || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" proof-cli
