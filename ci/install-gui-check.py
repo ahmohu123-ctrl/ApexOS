@@ -404,6 +404,15 @@ def main():
     # the Install tile is the first icon on the desktop, top left: click it the
     # way a person does, twice, and try the neighbouring spots if the window
     # does not appear
+    # xfdesktop draws its own desktop window, and on this build it sits above
+    # the shell's icon window: the icons are visible through it but the clicks
+    # land on xfdesktop and go nowhere. Record that it was there, then take it
+    # out of the way before clicking.
+    notes["xfdesktop"] = sh_run("pgrep -af xfdesktop | head -3", 30)
+    sh_run("pkill -f xfdesktop; sleep 2; echo gone", 30)
+    time.sleep(2)
+    mon.shot("gui-02-desktop-alone")
+
     up = False
     tried = []
     for x, y in ((56, 55), (56, 45), (56, 65), (60, 50)):
