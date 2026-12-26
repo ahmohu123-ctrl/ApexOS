@@ -210,6 +210,13 @@ def main():
         # the session may still be painting when the report lands: take a few
         # frames a few seconds apart and keep the first one that is not blank
         for attempt in range(1, 9):
+            # the screen blanks on idle and photographs black: a keystroke
+            # before the frame is what wakes it
+            try:
+                mon.key("shift_l")
+            except Exception:
+                pass
+            time.sleep(2)
             shot = screenshot(mon, "desktop" if attempt == 1 else "desktop-%d" % attempt)
             if shot and shot["stddev"] >= 3:
                 shots["desktop"] = shot
