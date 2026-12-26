@@ -458,6 +458,12 @@ def main():
         except Exception:
             return False
 
+    # the guest's screen blanks on its own after a few idle minutes and a
+    # photograph of it is black, which once looked like a window opening. Turn
+    # the blanking off for the whole test.
+    print("blanking: %s" % sh_run(XENV + "xset s off -dpms 2>&1; xset s noblank 2>&1; "
+                                  "xset q | grep -i 'timeout\|DPMS' | head -3", 40), flush=True)
+
     # first, does a click reach the desktop at all? the start button opens the
     # launcher card, which is a change anyone can see
     start_before = mon.shot("gui-02-start-before")
