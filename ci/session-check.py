@@ -288,41 +288,40 @@ def main():
     (WORK / "session.txt").write_text("\n\n".join(out))
     if ser is not None:
         (WORK / "session-raw.txt").write_text(ser.text[-40000:])
-    # --- the installer window: the one thing that has to work --------------
+    # --- the two fixes, tried on this boot before an ISO is built ----------
     if ser is not None:
         before = len(ser.text)
-        ser.run("mkdir -p /mnt/patch; mount -o ro /dev/sr0 /mnt/patch 2>/dev/null; "
-                "cp /mnt/patch/apex-install /usr/local/bin/apex-install && chmod 0755 "
-                "/usr/local/bin/apex-install && echo PATCHED; umount /mnt/patch 2>/dev/null",
-                "APEXPATCH", 60)
+        ser.run("mkdir -p /mnt/patch; sudo mount -o ro /dev/sr0 /mnt/patch; "
+                "sudo cp /mnt/patch/apex-shell /usr/local/bin/apex-shell && "
+                "sudo cp /mnt/patch/apex-install /usr/local/bin/apex-install && "
+                "sudo chmod 0755 /usr/local/bin/apex-shell /usr/local/bin/apex-install && echo PATCHED; "
+                "sudo umount /mnt/patch", "APEXPATCH", 60)
         ser.pump()
         out.append("=== the patch disc ===\n%s" % ser.text[before:][-800:])
-        mon.shot("patch-00-desktop")
+        # start the fixed shell in the session that is up
         before = len(ser.text)
-        ser.run(XENV + "xdotool mousemove 56 55 click --repeat 2 --delay 120 1; "
-                       "sleep 8; echo 'wins:'; xdotool search --name 'Install ApexOS' | wc -l",
-                "APEXCLICK", 60)
+        ser.run(XENV + "pkill -f /usr/local/bin/apex-shell; sleep 1; "
+                       "setsid /usr/local/bin/apex-shell >/tmp/apex-shell-run.log 2>&1 & "
+                       "sleep 12; xdotool search --name . | wc -l", "APEXSHELL", 60)
         time.sleep(6)
-        mon.shot("patch-01-after-click")
+        mon.shot("patch-01-desktop-fixed")
         before = len(ser.text)
-        ser.run("pgrep -af 'apex-shell|apex-install|xfwm4|xfce4-session' ; echo '--- shell log:'; "
-                "tail -15 /tmp/apex-shell.log 2>&1; echo '--- gui log:'; "
-                "cat /tmp/apex-install-gui.log 2>&1", "APEXPS", 60)
+        ser.run("tail -20 /tmp/apex-shell-run.log 2>&1; echo '---'; tail -8 /tmp/apex-shell.log 2>&1",
+                "APEXSHELLLOG", 40)
         ser.pump()
-        out.append("=== after the click ===\n%s" % ser.text[before:][-2500:])
-        mon.shot("patch-02-state")
-        # if the click path did not put a window up, run the same file straight
-        # from the console so the picture shows the window itself
+        out.append("=== the fixed shell's own log ===\n%s" % ser.text[before:][-1500:])
+        # now the Install icon, the way he clicks it
         before = len(ser.text)
-        ser.run(XENV + "setsid /usr/local/bin/apex-install >/tmp/apex-install-gui.log 2>&1 & sleep 9; "
-                       "xdotool search --name 'Install ApexOS' | wc -l", "APEXDIRECT", 60)
-        time.sleep(4)
-        mon.shot("patch-03-direct")
+        ser.run(XENV + "xdotool mousemove 56 55 click --repeat 2 --delay 120 1; sleep 10; "
+                       "xdotool search --name 'Install ApexOS' | wc -l", "APEXCLICK", 60)
+        time.sleep(6)
+        mon.shot("patch-02-wizard")
         before = len(ser.text)
-        ser.run("cat /tmp/apex-install-gui.log 2>&1 | head -30", "APEXGUILOG", 40)
+        ser.run("pgrep -af 'apex-shell|apex-install' ; echo '--- gui log:'; "
+                "cat /tmp/apex-install-gui.log 2>&1 | head -20", "APEXPS", 60)
         ser.pump()
-        out.append("=== the installer's own log ===\n%s" % ser.text[before:][-2000:])
-        mon.shot("patch-04-after-direct")
+        out.append("=== after the click ===\n%s" % ser.text[before:][-2000:])
+        mon.shot("patch-03-after-click")
         (WORK / "session.txt").write_text("\n\n".join(out))
 
     (WORK / "session.json").write_text(json.dumps({"graphical_session": up}, indent=2))
