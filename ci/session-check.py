@@ -225,6 +225,10 @@ def boot_menu(efi):
 
 
 DIAG = [
+    ("the installer, run by hand, its own words",
+     "DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority timeout 15 /usr/local/bin/apex-install 2>&1 | head -60"),
+    ("the installer, straight to the console",
+     "DISPLAY=:0 XAUTHORITY=/home/apex/.Xauthority timeout 10 /usr/local/bin/apex-install 2>&1"),
     ("autostart files", "ls -l /etc/xdg/autostart/"),
     ("run the session script by hand", "timeout 60 sh -x /usr/local/bin/apex-session-start 2>&1 | tail -40"),
     ("shell log after that", "tail -20 /tmp/apex-shell.log 2>&1"),
@@ -277,6 +281,8 @@ def main():
             piece = piece.replace("APEXDIAG", "").strip()
             out.append("=== %s ===\n%s" % (name, piece[-3000:]))
     (WORK / "session.txt").write_text("\n\n".join(out))
+    if ser is not None:
+        (WORK / "session-raw.txt").write_text(ser.text[-40000:])
     (WORK / "session.json").write_text(json.dumps({"graphical_session": up}, indent=2))
     print("\n".join(out)[-6000:], flush=True)
     stop(proc, mon)
